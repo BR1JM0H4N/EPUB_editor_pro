@@ -1,268 +1,1027 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EPUB Editor Pro</title>
-<script src="./jszip.min.js"></script>
-<style>
-:root {
-    --primary: var(--md-primary, #ACD299);
-    --onPrimary: var(--md-onPrimary, #173807);
-    --primaryContainer: var(--md-primaryContainer, #2F4F22);
-    --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
-    --secondary: var(--md-secondary, #BCCBB1);
-    --onSecondary: var(--md-onSecondary, #283421);
-    --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
-    --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
-    --error: var(--md-error, #F2B8B5);
-    --onError: var(--md-onError, #601410);
-    --errorContainer: var(--md-errorContainer, #8C1D18);
-    --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
-    --surface: var(--md-surface, #11140F);
-    --onSurface: var(--md-onSurface, #E2E3DA);
-    --surfaceVariant: var(--md-surfaceVariant, #424940);
-    --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
-    --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
-    --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
-    --surfaceContainer: var(--md-surfaceContainer, #1D211A);
-    --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
-    --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
-    --surfaceDim: var(--md-surfaceDim, #11140F);
-    --surfaceBright: var(--md-surfaceBright, #373B33);
-    --outline: var(--md-outline, #8C9387);
-    --outlineVariant: var(--md-outlineVariant, #424940);
-    color-scheme: dark;
-  }
-    html { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; -webkit-user-select: none; user-select: none; }
-    * { box-sizing: inherit; -webkit-tap-highlight-color: transparent }
-    input[type="range"] { pointer-events: none }
-    input[type="range"]::-webkit-slider-thumb { pointer-events: auto }
-    input[type="range"]::-moz-range-thumb { pointer-events: auto }
-
-body { margin:0; background:var(--surface); color:var(--onSurface); font-family:system-ui,Roboto,sans-serif; line-height:1.5; }
-input, textarea { -webkit-user-select:text; user-select:text; }
-svg.ic { width:24px; height:24px; fill:currentColor; flex:none; }
-
-/* Header */
-#hdr { position:fixed; top:0; left:0; right:0; z-index:50; height:calc(168px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top,0px); border-radius:0 0 28px 28px; overflow:hidden; }
-#hdrBg { position:absolute; inset:0; background:var(--surfaceContainerHigh); box-shadow:0 4px 16px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent); opacity:0; border-radius:inherit; }
-#stage { position:relative; height:100%; }
-#logo, #title { position:absolute; left:0; top:0; transform-origin:0 0; white-space:nowrap; will-change:transform; }
-#logo { width:72px; height:72px; }
-#title { font-size:22px; line-height:28px; font-weight:600; color:var(--onSurface); }
-#spacer { height:calc(168px + env(safe-area-inset-top,0px)); }
-
-main { max-width:720px; margin:0 auto; padding:8px 16px calc(120px + env(safe-area-inset-bottom,0px)); min-height:calc(100vh + 240px); }
-.card { background:var(--surfaceContainer); border-radius:28px; padding:20px; margin-bottom:16px; }
-h2 { font-size:1.2rem; font-weight:600; margin:0 0 4px; display:flex; align-items:center; gap:10px; color:var(--onSurface); }
-h2 .ic { color:var(--primary); }
-.sub { color:var(--onSurfaceVariant); font-size:.875rem; margin:0 0 16px; }
-.field { margin-bottom:16px; }
-.field label { display:block; font-size:.8rem; font-weight:500; color:var(--onSurfaceVariant); margin:0 0 6px 4px; }
-.row2 { display:flex; gap:12px; } .row2 > div { flex:1; min-width:0; }
-input[type=text], textarea { width:100%; padding:14px 16px; background:var(--surfaceContainerHighest); color:var(--onSurface); border:1px solid var(--outlineVariant); border-radius:16px; font:inherit; outline:none; transition:border-color .2s; }
-input[type=text]:focus, textarea:focus { border-color:var(--primary); box-shadow:0 0 0 1px var(--primary); }
-small { display:block; color:var(--onSurfaceVariant); font-size:.78rem; margin-top:6px; padding-left:4px; }
-.chk { display:flex !important; align-items:center; gap:12px; font-size:.95rem !important; color:var(--onSurface) !important; margin:0 !important; padding:6px 0; }
-input[type=checkbox] { accent-color:var(--primary); width:20px; height:20px; flex:none; }
-
-/* Drop zone */
-.drop { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:28px 16px; background:var(--primaryContainer); color:var(--onPrimaryContainer); border:2px dashed var(--primary); border-radius:24px; cursor:pointer; margin-bottom:16px; }
-.drop .ic { width:56px; height:56px; color:var(--primary); }
-.drop b { font-size:1.05rem; } .drop span { font-size:.85rem; opacity:.85; }
-.drop input { display:none; }
-.drop.sm { padding:18px 12px; flex-direction:row; justify-content:center; } .drop.sm .ic { width:36px; height:36px; }
-.drop.sm input { display:none; }
-
-/* Buttons */
-.btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:48px; padding:0 24px; border:0; border-radius:999px; font:inherit; font-weight:600; font-size:.95rem; cursor:pointer; background:var(--secondaryContainer); color:var(--onSecondaryContainer); margin-top:10px; transition:transform .12s, opacity .2s; }
-.btn:active:not(:disabled) { transform:scale(.96); }
-.btn:disabled { opacity:.38; cursor:not-allowed; }
-.btn-primary { background:var(--primary); color:var(--onPrimary); }
-.btn-secondary { background:var(--secondaryContainer); color:var(--onSecondaryContainer); }
-
-/* Tiles & rules */
-.tile { list-style:none; background:var(--surfaceContainerHigh); border-radius:18px; padding:12px 16px; margin-bottom:8px; font-size:.9rem; }
-#previewList { list-style:none; margin:0; padding:0; }
-#tocPreviewOutput { margin-top:12px; word-break:break-word; }
-.rule-row { display:flex; gap:10px; align-items:center; background:var(--surfaceContainerHigh); border-radius:18px; padding:12px; margin-bottom:10px; }
-.rule-inputs { flex:1; display:flex; flex-direction:column; gap:8px; min-width:0; }
-.rule-options { display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--onSurfaceVariant); }
-.remove-rule-btn { width:36px; height:36px; border:0; border-radius:50%; background:var(--errorContainer); color:var(--onErrorContainer); font-size:1.2rem; cursor:pointer; margin-bottom:6px; }
-.preview-box { margin-top:8px; padding:12px 14px; background:var(--surfaceContainerLowest); border:1px dashed var(--outline); border-radius:16px; color:var(--onSurfaceVariant); font-family:monospace; white-space:pre-wrap; word-break:break-word; }
-
-/* Log / messages */
-#log { max-height:180px; overflow-y:auto; font-size:.82rem; display:none; flex-direction:column; gap:6px; white-space:pre-wrap; }
-#log > div { padding:8px 14px; border-radius:14px; background:var(--surfaceContainerHigh); color:var(--onSurfaceVariant); }
-#log > div.success, #log > div.highlight { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
-#log > div.error { background:var(--errorContainer); color:var(--onErrorContainer); }
-
-.fab { position:fixed; right:16px; bottom:calc(96px + env(safe-area-inset-bottom,0px)); z-index:45; display:flex; align-items:center; gap:12px; height:64px; padding:0 24px; border:0; border-radius:20px; background:var(--primaryContainer); color:var(--onPrimaryContainer); font:inherit; font-weight:600; font-size:1rem; cursor:pointer; box-shadow:0 6px 18px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent); transition:transform .12s, opacity .2s; }
-.fab:active:not(:disabled) { transform:scale(.96); }
-.fab:disabled { opacity:.38; cursor:not-allowed; }
-.fab .ic { width:28px; height:28px; }
-[hidden] { display:none !important; }
-.thumbs { display:flex; gap:12px; max-width:340px; margin:4px 0 8px; }
-.thumbs figure { flex:1; margin:0; text-align:center; }
-.thumb { aspect-ratio:2/3; background:var(--surfaceContainerHigh); border-radius:18px; overflow:hidden; display:grid; place-items:center; color:var(--onSurfaceVariant); font-size:.8rem; }
-.thumb img { width:100%; height:100%; object-fit:cover; }
-.thumbs figcaption { font-size:.78rem; color:var(--onSurfaceVariant); margin-top:6px; }
-.field label.row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.chip { padding:2px 12px; border-radius:999px; background:var(--surfaceContainerHighest); color:var(--onSurfaceVariant); font-size:.75rem; font-weight:500; }
-.chip.ok { background:var(--primaryContainer); color:var(--onPrimaryContainer); }
-.chip.warn { background:var(--errorContainer); color:var(--onErrorContainer); }
-.logcard { padding:6px 12px; }
-.log-head { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; background:none; border:0; color:var(--onSurface); font:inherit; cursor:pointer; text-align:left; padding:0 4px; }
-.log-head .lt { font-weight:600; }
-#logLast { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--onSurfaceVariant); font-size:.82rem; }
-.chev { transition:transform .2s; }
-.logcard.open .chev { transform:rotate(180deg); }
-.logcard.open #log { display:flex; margin:4px 0 8px; }
-/* Views & bottom nav */
-.view { display:none; } .view.on { display:block; }
-#nav { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; justify-content:space-around; background:var(--surfaceContainer); border-radius:28px 28px 0 0; padding:12px 4px calc(16px + env(safe-area-inset-bottom,0px)); }
-.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:0; font:inherit; font-size:.72rem; font-weight:500; color:var(--onSurfaceVariant); cursor:pointer; min-width:0; }
-.pill { width:64px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; transition:background .2s; }
-.nav-item.on { color:var(--onSurface); } .nav-item.on .pill { background:var(--secondaryContainer); color:var(--onSecondaryContainer); }
-
-/* Modal */
-.modal { display:none; position:fixed; inset:0; z-index:1000; overflow-y:auto; background:color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent); backdrop-filter:blur(4px); }
-.modal-content { background:var(--surfaceContainerHigh); margin:calc(24px + env(safe-area-inset-top,0px)) auto 24px; padding:24px; border-radius:28px; width:calc(100% - 32px); max-width:700px; }
-.modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-.icon-btn { width:40px; height:40px; border:0; border-radius:50%; background:var(--secondaryContainer); color:var(--onSecondaryContainer); display:flex; align-items:center; justify-content:center; cursor:pointer; }
-
-/* Progress popover */
-#pgPop { position:fixed; inset:0; z-index:2000; display:none; align-items:center; justify-content:center; padding:24px; background:color-mix(in srgb, var(--surfaceContainerLowest) 75%, transparent); backdrop-filter:blur(6px); }
-#pgPop.show { display:flex; }
-.pg-card { width:100%; max-width:380px; background:var(--surfaceContainerHigh); border-radius:28px; padding:28px 24px 24px; text-align:center; box-shadow:0 12px 40px color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent); }
-.pg-card .ic { width:40px; height:40px; color:var(--primary); }
-#pgTitle { font-size:1.2rem; font-weight:600; margin-top:8px; }
-#pgDetail { color:var(--onSurfaceVariant); font-size:.875rem; min-height:1.3em; }
-#pgPct { color:var(--primary); font-weight:600; margin-top:4px; }
-.pg-bar { margin-top:12px; height:40px; display:flex; align-items:center; justify-content:center; }
-.ldr-glowing-progress-bar { --s: var(--ldr-size, 48px); --c: var(--primary); --w: calc(var(--s) * 6); position:relative; width:var(--w); height:calc(var(--s) / 12); border-radius:var(--s); background:color-mix(in srgb, var(--c) 14%, transparent); }
-.ldr-glowing-progress-bar::before { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(90deg, color-mix(in srgb, var(--c) 15%, transparent), var(--c)); box-shadow:0 0 calc(var(--s) / 6) color-mix(in srgb, var(--c) 45%, transparent); transform-origin:left; transform:scaleX(var(--p, 0)); transition:transform .35s cubic-bezier(.4,0,.2,1), opacity .45s ease; }
-.ldr-glowing-progress-bar span { position:absolute; top:50%; left:calc(var(--s) / -8); width:calc(var(--s) / 4); height:calc(var(--s) / 4); margin-top:calc(var(--s) / -8); border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--c) 25%, var(--onSurface)) 0 30%, var(--c) 70%); box-shadow:0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c), 0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb, var(--c) 40%, transparent); transform:translateX(calc(var(--w) * var(--p, 0))); transition:transform .35s cubic-bezier(.4,0,.2,1); }
-.ldr-glowing-progress-bar.done::before { opacity:0; }
-.ldr-glowing-progress-bar.done span { animation:ldr-glowing-progress-bar-burst .45s ease-out forwards; }
-@keyframes ldr-glowing-progress-bar-burst { 0% { transform:translateX(var(--w)) scale(1); opacity:1; } 40% { transform:translateX(var(--w)) scale(1.7); opacity:1; } 100% { transform:translateX(var(--w)) scale(2.4); opacity:0; } }
-@media (prefers-reduced-motion: reduce) { .ldr-glowing-progress-bar.done span { animation:none; opacity:0; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EPUB Editor Pro</title>
+  <script src="./jszip.min.js"></script>
+  <style>
+    :root {
+      --primary: var(--md-primary, #ACD299);
+      --onPrimary: var(--md-onPrimary, #173807);
+      --primaryContainer: var(--md-primaryContainer, #2F4F22);
+      --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
+      --secondary: var(--md-secondary, #BCCBB1);
+      --onSecondary: var(--md-onSecondary, #283421);
+      --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
+      --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
+      --error: var(--md-error, #F2B8B5);
+      --onError: var(--md-onError, #601410);
+      --errorContainer: var(--md-errorContainer, #8C1D18);
+      --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
+      --surface: var(--md-surface, #11140F);
+      --onSurface: var(--md-onSurface, #E2E3DA);
+      --surfaceVariant: var(--md-surfaceVariant, #424940);
+      --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
+      --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
+      --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
+      --surfaceContainer: var(--md-surfaceContainer, #1D211A);
+      --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
+      --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
+      --surfaceDim: var(--md-surfaceDim, #11140F);
+      --surfaceBright: var(--md-surfaceBright, #373B33);
+      --outline: var(--md-outline, #8C9387);
+      --outlineVariant: var(--md-outlineVariant, #424940);
+      color-scheme: dark;
+    }
+    
+    @font-face {
+      font-family: "nunito";
+      src: url(./Nunito.ttf);
+    }
+    
+    html {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+      -webkit-user-select: none;
+      user-select: none;
+      
+    }
+    
+    * {
+      box-sizing: inherit;
+      font-family: "nunito" !important;
+      -webkit-tap-highlight-color: transparent
+    }
+    
+    input[type="range"] {
+      pointer-events: none
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      pointer-events: auto
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      pointer-events: auto
+    }
+    
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--onSurface);
+      font-family: "nunito", system-ui, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    
+    input,
+    textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    
+    svg.ic {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      flex: none;
+    }
+    
+    /* Header */
+    #hdr {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: calc(168px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+      border-radius: 0 0 28px 28px;
+      overflow: hidden;
+    }
+    
+    #hdrBg {
+      position: absolute;
+      inset: 0;
+      background: var(--surfaceContainerHigh);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
+      opacity: 0;
+      border-radius: inherit;
+    }
+    
+    #stage {
+      position: relative;
+      height: 100%;
+    }
+    
+    #logo,
+    #title {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    
+    #logo {
+      width: 72px;
+      height: 72px;
+    }
+    
+    #title {
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+      color: var(--onSurface);
+    }
+    
+    #spacer {
+      height: calc(168px + env(safe-area-inset-top, 0px));
+    }
+    
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 16px calc(120px + env(safe-area-inset-bottom, 0px));
+      min-height: calc(100vh + 240px);
+    }
+    
+    .card {
+      background: var(--surfaceContainer);
+      border-radius: 28px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--onSurface);
+    }
+    
+    h2 .ic {
+      color: var(--primary);
+    }
+    
+    .sub {
+      color: var(--onSurfaceVariant);
+      font-size: .875rem;
+      margin: 0 0 16px;
+    }
+    
+    .field {
+      margin-bottom: 16px;
+    }
+    
+    .field label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--onSurfaceVariant);
+      margin: 0 0 6px 4px;
+    }
+    
+    .row2 {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .row2>div {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    input[type=text],
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--surfaceContainerHighest);
+      color: var(--onSurface);
+      border: 1px solid var(--outlineVariant);
+      border-radius: 16px;
+      font: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    
+    input[type=text]:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    
+    small {
+      display: block;
+      color: var(--onSurfaceVariant);
+      font-size: .78rem;
+      margin-top: 6px;
+      padding-left: 4px;
+    }
+    
+    .chk {
+      display: flex !important;
+      align-items: center;
+      gap: 12px;
+      font-size: .95rem !important;
+      color: var(--onSurface) !important;
+      margin: 0 !important;
+      padding: 6px 0;
+    }
+    
+    input[type=checkbox] {
+      accent-color: var(--primary);
+      width: 20px;
+      height: 20px;
+      flex: none;
+    }
+    
+    /* Drop zone */
+    .drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+      border: 2px dashed var(--primary);
+      border-radius: 24px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    
+    .drop .ic {
+      width: 56px;
+      height: 56px;
+      color: var(--primary);
+    }
+    
+    .drop b {
+      font-size: 1.05rem;
+    }
+    
+    .drop span {
+      font-size: .85rem;
+      opacity: .85;
+    }
+    
+    .drop input {
+      display: none;
+    }
+    
+    .drop.sm {
+      padding: 18px 12px;
+      flex-direction: row;
+      justify-content: center;
+    }
+    
+    .drop.sm .ic {
+      width: 36px;
+      height: 36px;
+    }
+    
+    .drop.sm input {
+      display: none;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer);
+      margin-top: 10px;
+      transition: transform .12s, opacity .2s;
+    }
+    
+    .btn:active:not(:disabled) {
+      transform: scale(.96);
+    }
+    
+    .btn:disabled {
+      opacity: .38;
+      cursor: not-allowed;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: var(--onPrimary);
+    }
+    
+    .btn-secondary {
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer);
+    }
+    
+    /* Tiles & rules */
+    .tile {
+      list-style: none;
+      background: var(--surfaceContainerHigh);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      font-size: .9rem;
+    }
+    
+    #previewList {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    
+    #tocPreviewOutput {
+      margin-top: 12px;
+      word-break: break-word;
+    }
+    
+    .rule-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--surfaceContainerHigh);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    
+    .rule-inputs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    
+    .rule-options {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--onSurfaceVariant);
+    }
+    
+    .remove-rule-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--errorContainer);
+      color: var(--onErrorContainer);
+      font-size: 1.2rem;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    
+    .preview-box {
+      margin-top: 8px;
+      padding: 12px 14px;
+      background: var(--surfaceContainerLowest);
+      border: 1px dashed var(--outline);
+      border-radius: 16px;
+      color: var(--onSurfaceVariant);
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    /* Log / messages */
+    #log {
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: .82rem;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      white-space: pre-wrap;
+    }
+    
+    #log>div {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--surfaceContainerHigh);
+      color: var(--onSurfaceVariant);
+    }
+    
+    #log>div.success,
+    #log>div.highlight {
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+    }
+    
+    #log>div.error {
+      background: var(--errorContainer);
+      color: var(--onErrorContainer);
+    }
+    
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 64px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 20px;
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+      font: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
+      transition: transform .12s, opacity .2s;
+    }
+    
+    .fab:active:not(:disabled) {
+      transform: scale(.96);
+    }
+    
+    .fab:disabled {
+      opacity: .38;
+      cursor: not-allowed;
+    }
+    
+    .fab .ic {
+      width: 28px;
+      height: 28px;
+    }
+    
+    [hidden] {
+      display: none !important;
+    }
+    
+    .thumbs {
+      display: flex;
+      gap: 12px;
+      max-width: 340px;
+      margin: 4px 0 8px;
+    }
+    
+    .thumbs figure {
+      flex: 1;
+      margin: 0;
+      text-align: center;
+    }
+    
+    .thumb {
+      aspect-ratio: 2/3;
+      background: var(--surfaceContainerHigh);
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--onSurfaceVariant);
+      font-size: .8rem;
+    }
+    
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .thumbs figcaption {
+      font-size: .78rem;
+      color: var(--onSurfaceVariant);
+      margin-top: 6px;
+    }
+    
+    .field label.row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .chip {
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: var(--surfaceContainerHighest);
+      color: var(--onSurfaceVariant);
+      font-size: .75rem;
+      font-weight: 500;
+    }
+    
+    .chip.ok {
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+    }
+    
+    .chip.warn {
+      background: var(--errorContainer);
+      color: var(--onErrorContainer);
+    }
+    
+    .logcard {
+      padding: 6px 12px;
+    }
+    
+    .log-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      background: none;
+      border: 0;
+      color: var(--onSurface);
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+      padding: 0 4px;
+    }
+    
+    .log-head .lt {
+      font-weight: 600;
+    }
+    
+    #logLast {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--onSurfaceVariant);
+      font-size: .82rem;
+    }
+    
+    .chev {
+      transition: transform .2s;
+    }
+    
+    .logcard.open .chev {
+      transform: rotate(180deg);
+    }
+    
+    .logcard.open #log {
+      display: flex;
+      margin: 4px 0 8px;
+    }
+    
+    /* Views & bottom nav */
+    .view {
+      display: none;
+    }
+    
+    .view.on {
+      display: block;
+    }
+    
+    #nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-around;
+      background: var(--surfaceContainer);
+      border-radius: 28px 28px 0 0;
+      padding: 12px 4px calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+    
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: 0;
+      font: inherit;
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--onSurfaceVariant);
+      cursor: pointer;
+      min-width: 0;
+    }
+    
+    .pill {
+      width: 64px;
+      height: 32px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+    }
+    
+    .nav-item.on {
+      color: var(--onSurface);
+    }
+    
+    .nav-item.on .pill {
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer);
+    }
+    
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow-y: auto;
+      background: color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent);
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal-content {
+      background: var(--surfaceContainerHigh);
+      margin: calc(24px + env(safe-area-inset-top, 0px)) auto 24px;
+      padding: 24px;
+      border-radius: 28px;
+      width: calc(100% - 32px);
+      max-width: 700px;
+    }
+    
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    
+    /* Progress popover */
+    #pgPop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: color-mix(in srgb, var(--surfaceContainerLowest) 75%, transparent);
+      backdrop-filter: blur(6px);
+    }
+    
+    #pgPop.show {
+      display: flex;
+    }
+    
+    .pg-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surfaceContainerHigh);
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 12px 40px color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent);
+    }
+    
+    .pg-card .ic {
+      width: 40px;
+      height: 40px;
+      color: var(--primary);
+    }
+    
+    #pgTitle {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    
+    #pgDetail {
+      color: var(--onSurfaceVariant);
+      font-size: .875rem;
+      min-height: 1.3em;
+    }
+    
+    #pgPct {
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    
+    .pg-bar {
+      margin-top: 12px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .ldr-glowing-progress-bar {
+      --s: var(--ldr-size, 48px);
+      --c: var(--primary);
+      --w: calc(var(--s) * 6);
+      position: relative;
+      width: var(--w);
+      height: calc(var(--s) / 12);
+      border-radius: var(--s);
+      background: color-mix(in srgb, var(--c) 14%, transparent);
+    }
+    
+    .ldr-glowing-progress-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--c) 15%, transparent), var(--c));
+      box-shadow: 0 0 calc(var(--s) / 6) color-mix(in srgb, var(--c) 45%, transparent);
+      transform-origin: left;
+      transform: scaleX(var(--p, 0));
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1), opacity .45s ease;
+    }
+    
+    .ldr-glowing-progress-bar span {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--s) / -8);
+      width: calc(var(--s) / 4);
+      height: calc(var(--s) / 4);
+      margin-top: calc(var(--s) / -8);
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--c) 25%, var(--onSurface)) 0 30%, var(--c) 70%);
+      box-shadow: 0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c), 0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb, var(--c) 40%, transparent);
+      transform: translateX(calc(var(--w) * var(--p, 0)));
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+    }
+    
+    .ldr-glowing-progress-bar.done::before {
+      opacity: 0;
+    }
+    
+    .ldr-glowing-progress-bar.done span {
+      animation: ldr-glowing-progress-bar-burst .45s ease-out forwards;
+    }
+    
+    @keyframes ldr-glowing-progress-bar-burst {
+      0% {
+        transform: translateX(var(--w)) scale(1);
+        opacity: 1;
+      }
+      
+      40% {
+        transform: translateX(var(--w)) scale(1.7);
+        opacity: 1;
+      }
+      
+      100% {
+        transform: translateX(var(--w)) scale(2.4);
+        opacity: 0;
+      }
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      .ldr-glowing-progress-bar.done span {
+        animation: none;
+        opacity: 0;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
-<symbol id="i-image" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
-<symbol id="i-toc" viewBox="0 0 24 24"><path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z"/></symbol>
-<symbol id="i-fr" viewBox="0 0 24 24"><path d="M11 6c1.38 0 2.63.56 3.54 1.46L12 10h6V4l-2.05 2.05C14.68 4.78 12.93 4 11 4c-3.53 0-6.43 2.61-6.92 6H6.1c.46-2.28 2.48-4 4.9-4zm5.64 9.14c.66-.9 1.12-1.97 1.28-3.14H15.9c-.46 2.28-2.48 4-4.9 4-1.38 0-2.63-.56-3.54-1.46L10 12H4v6l2.05-2.05C7.32 17.22 9.07 18 11 18c1.55 0 2.98-.51 4.14-1.36L20 21.49 21.49 20l-4.85-4.86z"/></symbol>
-<symbol id="i-dl" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
-<symbol id="i-chev" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
-<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
-</defs></svg>
-
-<header id="hdr">
-  <div id="hdrBg"></div>
-  <div id="stage">
-    <svg id="logo" viewBox="0 0 72 72" aria-hidden="true">
-      <circle cx="36" cy="36" r="34" fill="var(--primaryContainer)"/>
-      <path d="M36 24c-5-3.5-12-4-18-2v28c6-2 13-1.5 18 2z" fill="var(--primary)"/>
-      <path d="M36 24c5-3.5 12-4 18-2v28c-6-2-13-1.5-18 2z" fill="var(--secondary)"/>
-      <path d="M36 26v26" stroke="var(--primaryContainer)" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M52 8l2.2 5.3L59.5 15.5 54.2 17.7 52 23l-2.2-5.3-5.3-2.2 5.3-2.2z" fill="var(--onPrimaryContainer)"/>
-    </svg>
-    <div id="title">EPUB Pro Editor</div>
-  </div>
-</header>
-<div id="spacer"></div>
-
-<main>
-  <label class="drop" for="fileInput">
-    <svg class="ic"><use href="#i-up"/></svg>
-    <b>Choose an EPUB</b><span>Tap to load a book to edit</span>
-    <input type="file" id="fileInput" accept=".epub">
-  </label>
-
-  <div class="card logcard" id="logCard"><button class="log-head" id="logToggle" aria-expanded="false"><span class="lt">Log</span><span id="logLast">Waiting for file...</span><svg class="ic chev"><use href="#i-chev"/></svg></button><div id="log"></div></div>
-
-  <div id="editor-area" style="display:none">
-    <section class="view on" id="v-meta"><div class="card">
-      <h2><svg class="ic"><use href="#i-edit"/></svg>Metadata</h2><p class="sub">Edit the book's core details.</p>
-      <div class="field"><label>Title</label><input type="text" id="metaTitle"></div>
-      <div class="field"><label>Author</label><input type="text" id="metaAuthor"></div>
-      <div class="row2"><div class="field"><label>Language</label><input type="text" id="metaLanguage"></div>
-      <div class="field"><label>Publisher</label><input type="text" id="metaPublisher"></div></div>
-      <button id="resetMetaBtn" class="btn btn-secondary" type="button">Reset to original</button>
-    </div></section>
-
-    <section class="view" id="v-cover"><div class="card">
-      <h2><svg class="ic"><use href="#i-image"/></svg>Cover Image</h2><p class="sub">Replace the cover (JPG/PNG).</p>
-      <label class="drop sm" for="coverInput"><svg class="ic"><use href="#i-image"/></svg><b>Choose cover image</b>
-      <input type="file" id="coverInput" accept="image/jpeg, image/png"></label>
-      <div class="thumbs">
-        <figure><div class="thumb"><img id="coverCur" alt="Current cover" hidden><span id="coverCurEmpty">No cover</span></div><figcaption>Current</figcaption></figure>
-        <figure><div class="thumb"><img id="coverNew" alt="New cover" hidden><span id="coverNewEmpty">Not chosen</span></div><figcaption>New</figcaption></figure>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path
+                                                                                                                                d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <path
+                                                                                                                                d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+      </symbol>
+      <symbol id="i-toc" viewBox="0 0 24 24">
+        <path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z" />
+      </symbol>
+      <symbol id="i-fr" viewBox="0 0 24 24">
+        <path
+                                                                                                                                d="M11 6c1.38 0 2.63.56 3.54 1.46L12 10h6V4l-2.05 2.05C14.68 4.78 12.93 4 11 4c-3.53 0-6.43 2.61-6.92 6H6.1c.46-2.28 2.48-4 4.9-4zm5.64 9.14c.66-.9 1.12-1.97 1.28-3.14H15.9c-.46 2.28-2.48 4-4.9 4-1.38 0-2.63-.56-3.54-1.46L10 12H4v6l2.05-2.05C7.32 17.22 9.07 18 11 18c1.55 0 2.98-.51 4.14-1.36L20 21.49 21.49 20l-4.85-4.86z" />
+      </symbol>
+      <symbol id="i-dl" viewBox="0 0 24 24">
+        <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path
+                                                                                                                                d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path
+                                                                                                                                d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+      </symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24">
+        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
+      </symbol>
+      <symbol id="i-add" viewBox="0 0 24 24">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+      </symbol>
+    </defs>
+  </svg>
+  
+  <header id="hdr">
+    <div id="hdrBg"></div>
+    <div id="stage">
+      <svg id="logo" viewBox="0 0 72 72" aria-hidden="true">
+        <circle cx="36" cy="36" r="34" fill="var(--primaryContainer)" />
+        <path d="M36 24c-5-3.5-12-4-18-2v28c6-2 13-1.5 18 2z" fill="var(--primary)" />
+        <path d="M36 24c5-3.5 12-4 18-2v28c-6-2-13-1.5-18 2z" fill="var(--secondary)" />
+        <path d="M36 26v26" stroke="var(--primaryContainer)" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M52 8l2.2 5.3L59.5 15.5 54.2 17.7 52 23l-2.2-5.3-5.3-2.2 5.3-2.2z" fill="var(--onPrimaryContainer)" />
+      </svg>
+      <div id="title">EPUB Pro Editor</div>
+    </div>
+  </header>
+  <div id="spacer"></div>
+  
+  <main>
+    <label class="drop" for="fileInput">
+      <svg class="ic">
+        <use href="#i-up" />
+      </svg>
+      <b>Choose an EPUB</b><span>Tap to load a book to edit</span>
+      <input type="file" id="fileInput" accept=".epub">
+    </label>
+    
+    <div class="card logcard" id="logCard"><button class="log-head" id="logToggle" aria-expanded="false"><span
+                                                                                                                                class="lt">Log</span><span
+                                                                                                                                id="logLast">Waiting
+          for file...</span><svg class="ic chev">
+          <use href="#i-chev" />
+        </svg></button>
+      <div id="log"></div>
+    </div>
+    
+    <div id="editor-area" style="display:none">
+      <section class="view on" id="v-meta">
+        <div class="card">
+          <h2><svg class="ic">
+              <use href="#i-edit" />
+            </svg>Metadata</h2>
+          <p class="sub">Edit the book's core details.</p>
+          <div class="field"><label>Title</label><input type="text" id="metaTitle"></div>
+          <div class="field"><label>Author</label><input type="text" id="metaAuthor"></div>
+          <div class="row2">
+            <div class="field"><label>Language</label><input type="text" id="metaLanguage"></div>
+            <div class="field"><label>Publisher</label><input type="text" id="metaPublisher"></div>
+          </div>
+          <button id="resetMetaBtn" class="btn btn-secondary" type="button">Reset to original</button>
+        </div>
+      </section>
+      
+      <section class="view" id="v-cover">
+        <div class="card">
+          <h2><svg class="ic">
+              <use href="#i-image" />
+            </svg>Cover Image</h2>
+          <p class="sub">Replace the cover (JPG/PNG).</p>
+          <label class="drop sm" for="coverInput"><svg class="ic">
+              <use href="#i-image" />
+            </svg><b>Choose cover image</b>
+            <input type="file" id="coverInput" accept="image/jpeg, image/png"></label>
+          <div class="thumbs">
+            <figure>
+              <div class="thumb"><img id="coverCur" alt="Current cover" hidden><span id="coverCurEmpty">No cover</span>
+              </div>
+              <figcaption>Current</figcaption>
+            </figure>
+            <figure>
+              <div class="thumb"><img id="coverNew" alt="New cover" hidden><span id="coverNewEmpty">Not chosen</span>
+              </div>
+              <figcaption>New</figcaption>
+            </figure>
+          </div>
+          <small>Automatically updates the OPF manifest and the 'cover' metadata tag.</small>
+          <div class="field" style="margin-top:12px"><label class="chk"><input type="checkbox" id="coverFirstPage"
+                                                                                                                                      checked>Ensure
+              cover is the first item in spine order</label></div>
+          <div class="field"><label class="chk"><input type="checkbox" id="addFrontPageCheckbox" checked>Add Front Page
+              (use current cover)</label>
+            <small>If the book has no cover wrapper, this creates a simple front page XHTML and inserts it at the start
+              of the spine.</small>
+          </div>
+        </div>
+      </section>
+      
+      <section class="view" id="v-toc">
+        <div class="card">
+          <h2><svg class="ic">
+              <use href="#i-toc" />
+            </svg>Table of Contents</h2>
+          <p class="sub">Build an NCX from your headings.</p>
+          <div class="field"><label class="chk"><input type="checkbox" id="generateTOC">Generate/Replace Table of
+              Contents (NCX)</label></div>
+          <div class="field" id="tocSelectorField"><label class="row">TOC CSS Selector <span id="tocCount"
+                                                                                                                                      class="chip">Not
+                scanned</span></label><input type="text" id="tocSelector" value="h1, h2, .chapter-title">
+            <small>Comma-separated selectors (e.g. h1, h2) to identify chapters.</small>
+          </div>
+          <button id="previewTocBtn" class="btn btn-secondary">Preview TOC Structure</button>
+          <div id="tocPreviewOutput" style="display:none">
+            <ul id="previewList"></ul>
+          </div>
+        </div>
+      </section>
+      
+      <section class="view" id="v-fr">
+        <div class="card">
+          <h2><svg class="ic">
+              <use href="#i-fr" />
+            </svg>Bulk Find &amp; Replace</h2>
+          <p class="sub">Define text replacement rules applied across all chapters (HTML/XHTML files).</p>
+          <button id="openFrModalBtn" class="btn btn-secondary">Open Find &amp; Replace Tool</button>
+        </div>
+      </section>
+      
+      <button id="processBtn" class="fab" aria-label="Generate and download EPUB"><svg class="ic">
+          <use href="#i-dl" />
+        </svg><span>Generate &amp; Download</span></button>
+    </div>
+  </main>
+  
+  <nav id="nav">
+    <button class="nav-item on" data-v="v-meta"><span class="pill"><svg class="ic">
+          <use href="#i-edit" />
+        </svg></span>Metadata</button>
+    <button class="nav-item" data-v="v-cover"><span class="pill"><svg class="ic">
+          <use href="#i-image" />
+        </svg></span>Cover</button>
+    <button class="nav-item" data-v="v-toc"><span class="pill"><svg class="ic">
+          <use href="#i-toc" />
+        </svg></span>TOC</button>
+    <button class="nav-item" data-v="v-fr"><span class="pill"><svg class="ic">
+          <use href="#i-fr" />
+        </svg></span>Replace</button>
+  </nav>
+  
+  <div id="frModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2 style="margin:0">Find &amp; Replace Rules</h2>
+        <button id="closeFrModal" class="icon-btn" aria-label="Close"><svg class="ic">
+            <use href="#i-x" />
+          </svg></button>
       </div>
-      <small>Automatically updates the OPF manifest and the 'cover' metadata tag.</small>
-      <div class="field" style="margin-top:12px"><label class="chk"><input type="checkbox" id="coverFirstPage" checked>Ensure cover is the first item in spine order</label></div>
-      <div class="field"><label class="chk"><input type="checkbox" id="addFrontPageCheckbox" checked>Add Front Page (use current cover)</label>
-      <small>If the book has no cover wrapper, this creates a simple front page XHTML and inserts it at the start of the spine.</small></div>
-    </div></section>
-
-    <section class="view" id="v-toc"><div class="card">
-      <h2><svg class="ic"><use href="#i-toc"/></svg>Table of Contents</h2><p class="sub">Build an NCX from your headings.</p>
-      <div class="field"><label class="chk"><input type="checkbox" id="generateTOC">Generate/Replace Table of Contents (NCX)</label></div>
-      <div class="field" id="tocSelectorField"><label class="row">TOC CSS Selector <span id="tocCount" class="chip">Not scanned</span></label><input type="text" id="tocSelector" value="h1, h2, .chapter-title">
-      <small>Comma-separated selectors (e.g. h1, h2) to identify chapters.</small></div>
-      <button id="previewTocBtn" class="btn btn-secondary">Preview TOC Structure</button>
-      <div id="tocPreviewOutput" style="display:none"><ul id="previewList"></ul></div>
-    </div></section>
-
-    <section class="view" id="v-fr"><div class="card">
-      <h2><svg class="ic"><use href="#i-fr"/></svg>Bulk Find &amp; Replace</h2>
-      <p class="sub">Define text replacement rules applied across all chapters (HTML/XHTML files).</p>
-      <button id="openFrModalBtn" class="btn btn-secondary">Open Find &amp; Replace Tool</button>
-    </div></section>
-
-  <button id="processBtn" class="fab" aria-label="Generate and download EPUB"><svg class="ic"><use href="#i-dl"/></svg><span>Generate &amp; Download</span></button>
+      <div id="rulesContainer"></div>
+      <button id="addRuleBtn" class="btn"><svg class="ic">
+          <use href="#i-add" />
+        </svg>Add Another Rule</button>
+      <div style="margin-top:20px">
+        <h2 style="font-size:1.05rem">Test Rules</h2>
+        <label class="sub" style="display:block;margin:0 0 6px">Sample Text:</label>
+        <textarea id="frSampleInput" rows="3" placeholder="Paste a snippet of text here to test..."></textarea>
+        <button id="testRulesBtn" class="btn btn-secondary">Preview Result</button>
+        <label class="sub" style="display:block;margin:12px 0 0">Result:</label>
+        <div id="frSampleOutput" class="preview-box">Result will appear here...</div>
+      </div>
+      <button id="saveRulesBtn" class="btn btn-primary" style="margin-top:20px">Save Rules &amp; Close</button>
+    </div>
   </div>
-</main>
-
-<nav id="nav">
-  <button class="nav-item on" data-v="v-meta"><span class="pill"><svg class="ic"><use href="#i-edit"/></svg></span>Metadata</button>
-  <button class="nav-item" data-v="v-cover"><span class="pill"><svg class="ic"><use href="#i-image"/></svg></span>Cover</button>
-  <button class="nav-item" data-v="v-toc"><span class="pill"><svg class="ic"><use href="#i-toc"/></svg></span>TOC</button>
-  <button class="nav-item" data-v="v-fr"><span class="pill"><svg class="ic"><use href="#i-fr"/></svg></span>Replace</button>
-</nav>
-
-<div id="frModal" class="modal"><div class="modal-content">
-  <div class="modal-head"><h2 style="margin:0">Find &amp; Replace Rules</h2>
-  <button id="closeFrModal" class="icon-btn" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <div id="rulesContainer"></div>
-  <button id="addRuleBtn" class="btn"><svg class="ic"><use href="#i-add"/></svg>Add Another Rule</button>
-  <div style="margin-top:20px">
-    <h2 style="font-size:1.05rem">Test Rules</h2>
-    <label class="sub" style="display:block;margin:0 0 6px">Sample Text:</label>
-    <textarea id="frSampleInput" rows="3" placeholder="Paste a snippet of text here to test..."></textarea>
-    <button id="testRulesBtn" class="btn btn-secondary">Preview Result</button>
-    <label class="sub" style="display:block;margin:12px 0 0">Result:</label>
-    <div id="frSampleOutput" class="preview-box">Result will appear here...</div>
+  
+  <div id="pgPop" role="dialog" aria-modal="true">
+    <div class="pg-card">
+      <svg class="ic">
+        <use href="#i-up" />
+      </svg>
+      <div id="pgTitle">Working…</div>
+      <div id="pgDetail"></div>
+      <div id="pgPct">0%</div>
+      <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"
+                                                                                                                              aria-valuenow="0">
+        <div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
   </div>
-  <button id="saveRulesBtn" class="btn btn-primary" style="margin-top:20px">Save Rules &amp; Close</button>
-</div></div>
-
-<div id="pgPop" role="dialog" aria-modal="true"><div class="pg-card">
-  <svg class="ic"><use href="#i-up"/></svg>
-  <div id="pgTitle">Working…</div><div id="pgDetail"></div><div id="pgPct">0%</div>
-  <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div>
-  </div>
-</div></div>
-
-<script>
-// ---- Collapsing header ----
+  
+  <script>
+    // ---- Collapsing header ----
 (function(){
   const hdr=document.getElementById('hdr'),bg=document.getElementById('hdrBg'),logo=document.getElementById('logo'),title=document.getElementById('title'),stage=document.getElementById('stage');
   const L=72, lerp=(a,b,t)=>a+(b-a)*t; let tw=0, ticking=false;
@@ -300,9 +1059,8 @@ function pgOpen(t,d){ document.getElementById('pgTitle').textContent=t; document
 function pgSet(done,total,d){ setProgress(done,total); if(d) document.getElementById('pgDetail').textContent=d; }
 function pgDone(d){ setProgress(1,1); if(d) document.getElementById('pgDetail').textContent=d; finishProgress(); setTimeout(pgClose,650); }
 function pgClose(){ pgPop.classList.remove('show'); }
-</script>
-<script>
-
+  </script>
+  <script>
     // --- Global Variables ---
     let currentFile = null;
     let currentZip = null;
@@ -1158,4 +1916,5 @@ document.getElementById('logToggle').addEventListener('click', e => {
 
   </script>
 </body>
+
 </html>
