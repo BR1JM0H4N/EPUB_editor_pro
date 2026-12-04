@@ -1,6 +1,9 @@
 name: Build APK v3 (nav preserved) fast
 
 on:
+  push:
+    branches:
+      - main  
   workflow_dispatch:
     inputs:
       build_type:
