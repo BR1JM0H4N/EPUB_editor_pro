@@ -319,7 +319,7 @@ function render(){
     const th=$('#th');th.style.backgroundImage=b.url?`url(${b.url})`:'';th.innerHTML=b.url?'':'<svg class="i" style="width:36px;height:36px"><use href="#img"/></svg>';
     $('#chs').innerHTML=b.chapters.map((c,i)=>`<div class="tile" data-c="${i}"><div class="row"><span class="n">${i+1}</span><input type="text" class="grow" data-t value="${esc(c.title)}"><button class="ib" data-a="code" aria-label="Edit HTML"><svg class="i"><use href="#code"/></svg></button><button class="ib" data-a="up" aria-label="Move up"><svg class="i"><use href="#up"/></svg></button><button class="ib" data-a="dn" aria-label="Move down"><svg class="i"><use href="#dn"/></svg></button><button class="ib" data-a="del" aria-label="Delete"><svg class="i"><use href="#del"/></svg></button></div>${c.open?`<textarea data-h>${esc(c.html)}</textarea>`:''}</div>`).join('')||'<p class="sub">No chapters yet.</p>';
     $('#sum').innerHTML=`<b style="color:var(--onSurface)">${esc(b.meta.title)}</b> by ${esc(b.meta.author)}<br>${b.chapters.length} chapters · ${b.images.length} images · ${b.fonts.length} fonts · ${b.css.length} stylesheets`;}
-  $('#go').disabled=!b||!b.chapters.length;}
+  $('#go').disabled=!b||!b.chapters.length;syncToc()}
 function view(n){document.querySelectorAll('.v').forEach((e,i)=>e.classList.toggle('on',i==n));document.querySelectorAll('nav button').forEach((e,i)=>e.classList.toggle('on',i==n));scrollTo({top:0});hdr()}
 
 /* ── events ── */
@@ -327,17 +327,18 @@ $('#nav').onclick=e=>{const x=e.target.closest('button');if(x)view(+x.dataset.v)
 $('#fi').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 const dz=$('#dz');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>importFiles(e.dataTransfer.files));
-$('#lib').onclick=e=>{const x=e.target.closest('.bk');if(x){cur=+x.dataset.i;resetToc();render()}};
+$('#lib').onclick=e=>{const x=e.target.closest('.bk');if(x){cur=+x.dataset.i;render()}};
 $('#meta').oninput=e=>{const k=e.target.dataset.m;if(k&&B()){B().meta[k]=e.target.value;render.lazy&&0}};
 $('#meta').onchange=render;
 $('#ci').onchange=async e=>{const f=e.target.files[0];if(f&&B()){B().cover={data:await f.arrayBuffer(),mime:f.type||mimeOf(f.name),name:'folio-cover.'+(f.type.includes('png')?'png':'jpg')};setCoverUrl(B());render()}e.target.value=''};
 $('#rc').onclick=()=>{if(B()){B().cover=null;setCoverUrl(B());render()}};
 $('#rm').onclick=()=>{if(B()){lib.splice(cur,1);cur=lib.length-1;render();view(0)}};
 $('#chs').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const b=B(),i=+a.closest('.tile').dataset.c,ch=b.chapters,k=a.dataset.a;
+  if(k!='code')b.toc=null;
   if(k=='del')ch.splice(i,1);else if(k=='code')ch[i].open=!ch[i].open;
   else{const j=k=='up'?i-1:i+1;if(j<0||j>=ch.length)return;[ch[i],ch[j]]=[ch[j],ch[i]]}render()};
 $('#chs').oninput=e=>{const i=+e.target.closest('.tile').dataset.c,c=B().chapters[i];if(e.target.matches('[data-t]'))c.title=e.target.value;if(e.target.matches('[data-h]'))c.html=e.target.value};
-$('#addc').onclick=()=>{if(!B())return;B().chapters.push({title:'New chapter',html:'<p></p>',open:true});render()};
+$('#addc').onclick=()=>{if(!B())return;B().toc=null;B().chapters.push({title:'New chapter',html:'<p></p>',open:true});render()};
 $('#fgo').onclick=()=>{const b=B(),f=$('#ff').value;if(!b||!f)return note2('Enter text to find.',1);let n=0;
   try{const re=new RegExp($('#fx').checked?f:f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
     b.chapters.forEach(c=>{c.html=c.html.replace(re,()=>{n++;return $('#fr').value})});
@@ -352,15 +353,20 @@ function scanToc(b,sel,mutate){const pts=[];let n=1;
     if(mutate&&mod)c.html=d.innerHTML});
   return pts}
 function chip(t,cls){const c=$('#tc');c.textContent=t;c.className='chip'+(cls?' '+cls:'')}
-function resetToc(){chip('Not scanned');$('#tl').hidden=true;$('#tl').innerHTML=''}
+const IB=(a,l,ic)=>`<button class="ib" data-a="${a}" aria-label="${l}"><svg class="i"><use href="#${ic}"/></svg></button>`;
+function syncToc(){const b=B(),l=$('#tl'),t=b&&b.toc;
+  chip(t?(t.length?`${t.length} entr${t.length==1?'y':'ies'}`:'0 found — check selector'):'Not scanned',t?(t.length?'ok':'warn'):'');
+  l.hidden=!t;l.innerHTML=!t?'':t.length?t.map((p,i)=>`<li class="tile" data-i="${i}"><div class="row"><span class="n">${i+1}</span><input type="text" class="grow" data-t value="${esc(p.label)}">${IB('up','Move up','up')}${IB('dn','Move down','dn')}${IB('del','Delete entry','del')}</div></li>`).join(''):'<li class="msg e">No headings found with current selector.</li>'}
+function resetToc(){if(B())B().toc=null;syncToc()}
 $('#tsel').oninput=resetToc;
-$('#tp').onclick=async()=>{const b=B(),l=$('#tl');l.hidden=false;
-  if(!b){l.innerHTML='<li class="msg e">Select a book in the Library first.</li>';return}
+$('#tl').onclick=e=>{const a=e.target.closest('[data-a]'),b=B();if(!a||!b||!b.toc)return;const i=+a.closest('.tile').dataset.i,t=b.toc,k=a.dataset.a;
+  if(k=='del')t.splice(i,1);else{const j=k=='up'?i-1:i+1;if(j<0||j>=t.length)return;[t[i],t[j]]=[t[j],t[i]]}syncToc()};
+$('#tl').oninput=e=>{if(e.target.matches('[data-t]'))B().toc[+e.target.closest('.tile').dataset.i].label=e.target.value};
+$('#tp').onclick=async()=>{const b=B();
+  if(!b){$('#tl').hidden=false;$('#tl').innerHTML='<li class="msg e">Select a book in the Library first.</li>';return}
   pgOpen('Scanning chapters','Reading spine…');await tick();
-  try{const pts=scanToc(b,$('#tsel').value,false);pgDone(pts.length+' headings found');
-    chip(pts.length?`${pts.length} heading${pts.length==1?'':'s'} found`:'0 found — check selector',pts.length?'ok':'warn');
-    l.innerHTML=pts.length?pts.map(p=>`<li class="tile">${esc(p.label)}</li>`).join(''):'<li class="msg e">No headings found with current selector.</li>'}
-  catch(e){pop.classList.remove('show');chip('Invalid selector','warn');l.innerHTML='<li class="msg e">Invalid CSS selector.</li>'}};
+  try{b.toc=scanToc(b,$('#tsel').value,true);pgDone(b.toc.length+' headings found');syncToc()}
+  catch(e){pop.classList.remove('show');b.toc=null;syncToc();chip('Invalid selector','warn')}};
 
 /* ── export via epubit ── */
 const PRE={serif:'font-family:Georgia,"Times New Roman",serif;max-width:34em;margin:0 auto;padding:1.2em}p{margin:0 0 .8em;text-indent:1.2em}h1,h2,h3{text-align:center;line-height:1.25}',sans:'font-family:system-ui,Roboto,sans-serif;max-width:36em;margin:0 auto;padding:1.2em}p{margin:0 0 1em}h1,h2,h3{line-height:1.25}'};
@@ -372,7 +378,7 @@ $('#go').onclick=async()=>{const b=B();if(!b)return;
     if(pre=='orig')b.css.forEach(c=>{bk.addCSS(c.name,c.text);css.push(c.name)});
     let gen=PRE[pre]?`body{font-size:${$('#sz').value/100}em;line-height:${$('#lh').value/100};${PRE[pre]}img{max-width:100%;height:auto}\n`:'';
     gen+=$('#xc').value;if(gen.trim()){bk.addCSS('folio.css',gen);css.push('folio.css')}step('Stylesheets');await tick();
-    let pts=[];if($('#gt').checked){pgSet(n,total,'Scanning headings');try{pts=scanToc(b,$('#tsel').value,true)}catch(e){throw new Error('Invalid TOC selector')}}
+    let pts=[];if($('#gt').checked){pgSet(n,total,'Scanning headings');try{pts=b.toc||scanToc(b,$('#tsel').value,true)}catch(e){throw new Error('Invalid TOC selector')}}
     for(const i of b.images){bk.addImage(i.name,i.data,i.mime);step('Image: '+i.name)}
     for(const f of b.fonts){bk.addFont(f.name,f.data);step('Font: '+f.name)}await tick();
     if(b.cover)bk.setCover(b.cover.data,b.cover.mime,b.cover.name,{asPage:$('#oc').checked,altText:m.title+' cover'});step('Cover');
