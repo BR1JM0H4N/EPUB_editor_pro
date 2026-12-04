@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EPUB Studio</title>
+<title>Folio — EPUB Studio</title>
 <style>
 :root {
     --primary: var(--md-primary, #ACD299);
@@ -132,7 +132,7 @@ nav button.on{color:var(--onSurface)}nav button.on .pl{background:var(--secondar
 <div id="sat"></div>
 <header id="hd"><i id="hbg"></i>
 <div id="logo"><svg viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="20" class="f1"/><path class="f2" d="M32 24c-5-3-11-3-16-1v23c5-2 11-2 16 1z"/><path class="f3" d="M32 24c5-3 11-3 16-1v23c-5-2-11-2-16 1z"/><path class="f4" d="M46 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></div>
-<div id="ttl">Epub Studio</div></header>
+<div id="ttl">Folio</div></header>
 <div id="sp"></div>
 
 <main>
@@ -384,6 +384,8 @@ $('#go').onclick=async()=>{const b=B();if(!b)return;
       const ncx=await z.file('OEBPS/toc.ncx').async('string'),nav=await z.file('OEBPS/nav.xhtml').async('string');
       z.file('OEBPS/toc.ncx',ncx.replace(/<navMap>[\s\S]*<\/navMap>/,'<navMap>'+pts.map((p,i)=>`<navPoint id="navPoint-${i+1}" playOrder="${i+1}"><navLabel><text>${esc(p.label)}</text></navLabel><content src="${src(p)}"/></navPoint>`).join('')+'</navMap>'));
       z.file('OEBPS/nav.xhtml',nav.replace(/<ol>[\s\S]*<\/ol>/,'<ol>'+pts.map(p=>`<li><a href="${src(p)}">${esc(p.label)}</a></li>`).join('')+'</ol>'));
+      const tp=z.file('OEBPS/text/toc-page.xhtml');   // the visible Contents page must match the generated TOC too
+      if(tp)z.file('OEBPS/text/toc-page.xhtml',(await tp.async('string')).replace(/<ol>[\s\S]*<\/ol>/,'<ol>'+pts.map(p=>`<li><a href="c${p.ci+1}.xhtml#${esc(p.a)}"><span class="ch-num"></span>${esc(p.label)}</a></li>`).join('')+'</ol>'));
       z.file('mimetype','application/epub+zip',{compression:'STORE'});
       blob=await z.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE'})}
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(m.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'book')+'.epub';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
