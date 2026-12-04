@@ -1,1027 +1,396 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>EPUB Editor Pro</title>
-  <script src="./jszip.min.js"></script>
-  <style>
-    :root {
-      --primary: var(--md-primary, #ACD299);
-      --onPrimary: var(--md-onPrimary, #173807);
-      --primaryContainer: var(--md-primaryContainer, #2F4F22);
-      --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
-      --secondary: var(--md-secondary, #BCCBB1);
-      --onSecondary: var(--md-onSecondary, #283421);
-      --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
-      --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
-      --error: var(--md-error, #F2B8B5);
-      --onError: var(--md-onError, #601410);
-      --errorContainer: var(--md-errorContainer, #8C1D18);
-      --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
-      --surface: var(--md-surface, #11140F);
-      --onSurface: var(--md-onSurface, #E2E3DA);
-      --surfaceVariant: var(--md-surfaceVariant, #424940);
-      --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
-      --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
-      --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
-      --surfaceContainer: var(--md-surfaceContainer, #1D211A);
-      --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
-      --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
-      --surfaceDim: var(--md-surfaceDim, #11140F);
-      --surfaceBright: var(--md-surfaceBright, #373B33);
-      --outline: var(--md-outline, #8C9387);
-      --outlineVariant: var(--md-outlineVariant, #424940);
-      color-scheme: dark;
-    }
-    
-    @font-face {
-      font-family: "nunito";
-      src: url(./Nunito.ttf);
-    }
-    
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EPUB Studio</title>
+<style>
+:root {
+    --primary: var(--md-primary, #ACD299);
+    --onPrimary: var(--md-onPrimary, #173807);
+    --primaryContainer: var(--md-primaryContainer, #2F4F22);
+    --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
+    --secondary: var(--md-secondary, #BCCBB1);
+    --onSecondary: var(--md-onSecondary, #283421);
+    --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
+    --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
+    --error: var(--md-error, #F2B8B5);
+    --onError: var(--md-onError, #601410);
+    --errorContainer: var(--md-errorContainer, #8C1D18);
+    --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
+    --surface: var(--md-surface, #11140F);
+    --onSurface: var(--md-onSurface, #E2E3DA);
+    --surfaceVariant: var(--md-surfaceVariant, #424940);
+    --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
+    --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
+    --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
+    --surfaceContainer: var(--md-surfaceContainer, #1D211A);
+    --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
+    --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
+    --surfaceDim: var(--md-surfaceDim, #11140F);
+    --surfaceBright: var(--md-surfaceBright, #373B33);
+    --outline: var(--md-outline, #8C9387);
+    --outlineVariant: var(--md-outlineVariant, #424940);
+    color-scheme: dark;
+  }
     html {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+
       -webkit-font-smoothing: antialiased;
       scroll-behavior: smooth;
       -webkit-user-select: none;
       user-select: none;
-      
     }
-    
     * {
       box-sizing: inherit;
-      font-family: "nunito" !important;
       -webkit-tap-highlight-color: transparent
+
     }
-    
     input[type="range"] {
       pointer-events: none
     }
-    
     input[type="range"]::-webkit-slider-thumb {
       pointer-events: auto
     }
-    
     input[type="range"]::-moz-range-thumb {
       pointer-events: auto
     }
-    
-    body {
-      margin: 0;
-      background: var(--surface);
-      color: var(--onSurface);
-      font-family: "nunito", system-ui, Roboto, sans-serif;
-      line-height: 1.5;
-    }
-    
-    input,
-    textarea {
-      -webkit-user-select: text;
-      user-select: text;
-    }
-    
-    svg.ic {
-      width: 24px;
-      height: 24px;
-      fill: currentColor;
-      flex: none;
-    }
-    
-    /* Header */
-    #hdr {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      height: calc(168px + env(safe-area-inset-top, 0px));
-      padding-top: env(safe-area-inset-top, 0px);
-      border-radius: 0 0 28px 28px;
-      overflow: hidden;
-    }
-    
-    #hdrBg {
-      position: absolute;
-      inset: 0;
-      background: var(--surfaceContainerHigh);
-      box-shadow: 0 4px 16px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
-      opacity: 0;
-      border-radius: inherit;
-    }
-    
-    #stage {
-      position: relative;
-      height: 100%;
-    }
-    
-    #logo,
-    #title {
-      position: absolute;
-      left: 0;
-      top: 0;
-      transform-origin: 0 0;
-      white-space: nowrap;
-      will-change: transform;
-    }
-    
-    #logo {
-      width: 72px;
-      height: 72px;
-    }
-    
-    #title {
-      font-size: 22px;
-      line-height: 28px;
-      font-weight: 600;
-      color: var(--onSurface);
-    }
-    
-    #spacer {
-      height: calc(168px + env(safe-area-inset-top, 0px));
-    }
-    
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 8px 16px calc(120px + env(safe-area-inset-bottom, 0px));
-      min-height: calc(100vh + 240px);
-    }
-    
-    .card {
-      background: var(--surfaceContainer);
-      border-radius: 28px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    
-    h2 {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin: 0 0 4px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--onSurface);
-    }
-    
-    h2 .ic {
-      color: var(--primary);
-    }
-    
-    .sub {
-      color: var(--onSurfaceVariant);
-      font-size: .875rem;
-      margin: 0 0 16px;
-    }
-    
-    .field {
-      margin-bottom: 16px;
-    }
-    
-    .field label {
-      display: block;
-      font-size: .8rem;
-      font-weight: 500;
-      color: var(--onSurfaceVariant);
-      margin: 0 0 6px 4px;
-    }
-    
-    .row2 {
-      display: flex;
-      gap: 12px;
-    }
-    
-    .row2>div {
-      flex: 1;
-      min-width: 0;
-    }
-    
-    input[type=text],
-    textarea {
-      width: 100%;
-      padding: 14px 16px;
-      background: var(--surfaceContainerHighest);
-      color: var(--onSurface);
-      border: 1px solid var(--outlineVariant);
-      border-radius: 16px;
-      font: inherit;
-      outline: none;
-      transition: border-color .2s;
-    }
-    
-    input[type=text]:focus,
-    textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px var(--primary);
-    }
-    
-    small {
-      display: block;
-      color: var(--onSurfaceVariant);
-      font-size: .78rem;
-      margin-top: 6px;
-      padding-left: 4px;
-    }
-    
-    .chk {
-      display: flex !important;
-      align-items: center;
-      gap: 12px;
-      font-size: .95rem !important;
-      color: var(--onSurface) !important;
-      margin: 0 !important;
-      padding: 6px 0;
-    }
-    
-    input[type=checkbox] {
-      accent-color: var(--primary);
-      width: 20px;
-      height: 20px;
-      flex: none;
-    }
-    
-    /* Drop zone */
-    .drop {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      text-align: center;
-      padding: 28px 16px;
-      background: var(--primaryContainer);
-      color: var(--onPrimaryContainer);
-      border: 2px dashed var(--primary);
-      border-radius: 24px;
-      cursor: pointer;
-      margin-bottom: 16px;
-    }
-    
-    .drop .ic {
-      width: 56px;
-      height: 56px;
-      color: var(--primary);
-    }
-    
-    .drop b {
-      font-size: 1.05rem;
-    }
-    
-    .drop span {
-      font-size: .85rem;
-      opacity: .85;
-    }
-    
-    .drop input {
-      display: none;
-    }
-    
-    .drop.sm {
-      padding: 18px 12px;
-      flex-direction: row;
-      justify-content: center;
-    }
-    
-    .drop.sm .ic {
-      width: 36px;
-      height: 36px;
-    }
-    
-    .drop.sm input {
-      display: none;
-    }
-    
-    /* Buttons */
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      min-height: 48px;
-      padding: 0 24px;
-      border: 0;
-      border-radius: 999px;
-      font: inherit;
-      font-weight: 600;
-      font-size: .95rem;
-      cursor: pointer;
-      background: var(--secondaryContainer);
-      color: var(--onSecondaryContainer);
-      margin-top: 10px;
-      transition: transform .12s, opacity .2s;
-    }
-    
-    .btn:active:not(:disabled) {
-      transform: scale(.96);
-    }
-    
-    .btn:disabled {
-      opacity: .38;
-      cursor: not-allowed;
-    }
-    
-    .btn-primary {
-      background: var(--primary);
-      color: var(--onPrimary);
-    }
-    
-    .btn-secondary {
-      background: var(--secondaryContainer);
-      color: var(--onSecondaryContainer);
-    }
-    
-    /* Tiles & rules */
-    .tile {
-      list-style: none;
-      background: var(--surfaceContainerHigh);
-      border-radius: 18px;
-      padding: 12px 16px;
-      margin-bottom: 8px;
-      font-size: .9rem;
-    }
-    
-    #previewList {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    
-    #tocPreviewOutput {
-      margin-top: 12px;
-      word-break: break-word;
-    }
-    
-    .rule-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      background: var(--surfaceContainerHigh);
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    
-    .rule-inputs {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-    
-    .rule-options {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      color: var(--onSurfaceVariant);
-    }
-    
-    .remove-rule-btn {
-      width: 36px;
-      height: 36px;
-      border: 0;
-      border-radius: 50%;
-      background: var(--errorContainer);
-      color: var(--onErrorContainer);
-      font-size: 1.2rem;
-      cursor: pointer;
-      margin-bottom: 6px;
-    }
-    
-    .preview-box {
-      margin-top: 8px;
-      padding: 12px 14px;
-      background: var(--surfaceContainerLowest);
-      border: 1px dashed var(--outline);
-      border-radius: 16px;
-      color: var(--onSurfaceVariant);
-      font-family: monospace;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    
-    /* Log / messages */
-    #log {
-      max-height: 180px;
-      overflow-y: auto;
-      font-size: .82rem;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      white-space: pre-wrap;
-    }
-    
-    #log>div {
-      padding: 8px 14px;
-      border-radius: 14px;
-      background: var(--surfaceContainerHigh);
-      color: var(--onSurfaceVariant);
-    }
-    
-    #log>div.success,
-    #log>div.highlight {
-      background: var(--primaryContainer);
-      color: var(--onPrimaryContainer);
-    }
-    
-    #log>div.error {
-      background: var(--errorContainer);
-      color: var(--onErrorContainer);
-    }
-    
-    .fab {
-      position: fixed;
-      right: 16px;
-      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-      z-index: 45;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 64px;
-      padding: 0 24px;
-      border: 0;
-      border-radius: 20px;
-      background: var(--primaryContainer);
-      color: var(--onPrimaryContainer);
-      font: inherit;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
-      transition: transform .12s, opacity .2s;
-    }
-    
-    .fab:active:not(:disabled) {
-      transform: scale(.96);
-    }
-    
-    .fab:disabled {
-      opacity: .38;
-      cursor: not-allowed;
-    }
-    
-    .fab .ic {
-      width: 28px;
-      height: 28px;
-    }
-    
-    [hidden] {
-      display: none !important;
-    }
-    
-    .thumbs {
-      display: flex;
-      gap: 12px;
-      max-width: 340px;
-      margin: 4px 0 8px;
-    }
-    
-    .thumbs figure {
-      flex: 1;
-      margin: 0;
-      text-align: center;
-    }
-    
-    .thumb {
-      aspect-ratio: 2/3;
-      background: var(--surfaceContainerHigh);
-      border-radius: 18px;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      color: var(--onSurfaceVariant);
-      font-size: .8rem;
-    }
-    
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    
-    .thumbs figcaption {
-      font-size: .78rem;
-      color: var(--onSurfaceVariant);
-      margin-top: 6px;
-    }
-    
-    .field label.row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .chip {
-      padding: 2px 12px;
-      border-radius: 999px;
-      background: var(--surfaceContainerHighest);
-      color: var(--onSurfaceVariant);
-      font-size: .75rem;
-      font-weight: 500;
-    }
-    
-    .chip.ok {
-      background: var(--primaryContainer);
-      color: var(--onPrimaryContainer);
-    }
-    
-    .chip.warn {
-      background: var(--errorContainer);
-      color: var(--onErrorContainer);
-    }
-    
-    .logcard {
-      padding: 6px 12px;
-    }
-    
-    .log-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      min-height: 48px;
-      background: none;
-      border: 0;
-      color: var(--onSurface);
-      font: inherit;
-      cursor: pointer;
-      text-align: left;
-      padding: 0 4px;
-    }
-    
-    .log-head .lt {
-      font-weight: 600;
-    }
-    
-    #logLast {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--onSurfaceVariant);
-      font-size: .82rem;
-    }
-    
-    .chev {
-      transition: transform .2s;
-    }
-    
-    .logcard.open .chev {
-      transform: rotate(180deg);
-    }
-    
-    .logcard.open #log {
-      display: flex;
-      margin: 4px 0 8px;
-    }
-    
-    /* Views & bottom nav */
-    .view {
-      display: none;
-    }
-    
-    .view.on {
-      display: block;
-    }
-    
-    #nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      display: flex;
-      justify-content: space-around;
-      background: var(--surfaceContainer);
-      border-radius: 28px 28px 0 0;
-      padding: 12px 4px calc(16px + env(safe-area-inset-bottom, 0px));
-    }
-    
-    .nav-item {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      background: none;
-      border: 0;
-      font: inherit;
-      font-size: .72rem;
-      font-weight: 500;
-      color: var(--onSurfaceVariant);
-      cursor: pointer;
-      min-width: 0;
-    }
-    
-    .pill {
-      width: 64px;
-      height: 32px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background .2s;
-    }
-    
-    .nav-item.on {
-      color: var(--onSurface);
-    }
-    
-    .nav-item.on .pill {
-      background: var(--secondaryContainer);
-      color: var(--onSecondaryContainer);
-    }
-    
-    /* Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      overflow-y: auto;
-      background: color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent);
-      backdrop-filter: blur(4px);
-    }
-    
-    .modal-content {
-      background: var(--surfaceContainerHigh);
-      margin: calc(24px + env(safe-area-inset-top, 0px)) auto 24px;
-      padding: 24px;
-      border-radius: 28px;
-      width: calc(100% - 32px);
-      max-width: 700px;
-    }
-    
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border: 0;
-      border-radius: 50%;
-      background: var(--secondaryContainer);
-      color: var(--onSecondaryContainer);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    
-    /* Progress popover */
-    #pgPop {
-      position: fixed;
-      inset: 0;
-      z-index: 2000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: color-mix(in srgb, var(--surfaceContainerLowest) 75%, transparent);
-      backdrop-filter: blur(6px);
-    }
-    
-    #pgPop.show {
-      display: flex;
-    }
-    
-    .pg-card {
-      width: 100%;
-      max-width: 380px;
-      background: var(--surfaceContainerHigh);
-      border-radius: 28px;
-      padding: 28px 24px 24px;
-      text-align: center;
-      box-shadow: 0 12px 40px color-mix(in srgb, var(--surfaceContainerLowest) 80%, transparent);
-    }
-    
-    .pg-card .ic {
-      width: 40px;
-      height: 40px;
-      color: var(--primary);
-    }
-    
-    #pgTitle {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-top: 8px;
-    }
-    
-    #pgDetail {
-      color: var(--onSurfaceVariant);
-      font-size: .875rem;
-      min-height: 1.3em;
-    }
-    
-    #pgPct {
-      color: var(--primary);
-      font-weight: 600;
-      margin-top: 4px;
-    }
-    
-    .pg-bar {
-      margin-top: 12px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    
-    .ldr-glowing-progress-bar {
-      --s: var(--ldr-size, 48px);
-      --c: var(--primary);
-      --w: calc(var(--s) * 6);
-      position: relative;
-      width: var(--w);
-      height: calc(var(--s) / 12);
-      border-radius: var(--s);
-      background: color-mix(in srgb, var(--c) 14%, transparent);
-    }
-    
-    .ldr-glowing-progress-bar::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(90deg, color-mix(in srgb, var(--c) 15%, transparent), var(--c));
-      box-shadow: 0 0 calc(var(--s) / 6) color-mix(in srgb, var(--c) 45%, transparent);
-      transform-origin: left;
-      transform: scaleX(var(--p, 0));
-      transition: transform .35s cubic-bezier(.4, 0, .2, 1), opacity .45s ease;
-    }
-    
-    .ldr-glowing-progress-bar span {
-      position: absolute;
-      top: 50%;
-      left: calc(var(--s) / -8);
-      width: calc(var(--s) / 4);
-      height: calc(var(--s) / 4);
-      margin-top: calc(var(--s) / -8);
-      border-radius: 50%;
-      background: radial-gradient(circle, color-mix(in srgb, var(--c) 25%, var(--onSurface)) 0 30%, var(--c) 70%);
-      box-shadow: 0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c), 0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb, var(--c) 40%, transparent);
-      transform: translateX(calc(var(--w) * var(--p, 0)));
-      transition: transform .35s cubic-bezier(.4, 0, .2, 1);
-    }
-    
-    .ldr-glowing-progress-bar.done::before {
-      opacity: 0;
-    }
-    
-    .ldr-glowing-progress-bar.done span {
-      animation: ldr-glowing-progress-bar-burst .45s ease-out forwards;
-    }
-    
-    @keyframes ldr-glowing-progress-bar-burst {
-      0% {
-        transform: translateX(var(--w)) scale(1);
-        opacity: 1;
-      }
-      
-      40% {
-        transform: translateX(var(--w)) scale(1.7);
-        opacity: 1;
-      }
-      
-      100% {
-        transform: translateX(var(--w)) scale(2.4);
-        opacity: 0;
-      }
-    }
-    
-    @media (prefers-reduced-motion: reduce) {
-      .ldr-glowing-progress-bar.done span {
-        animation: none;
-        opacity: 0;
-      }
-    }
-  </style>
+body{margin:0;background:var(--surface);color:var(--onSurface);font:400 15px/1.45 system-ui,Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+/* header */
+#hd{position:fixed;top:0;left:0;right:0;z-index:20;overflow:hidden;border-radius:0 0 28px 28px}
+#hbg{position:absolute;inset:0;background:var(--surfaceContainerHigh);box-shadow:0 6px 18px color-mix(in srgb,var(--surfaceContainerLowest) 70%,transparent);border-radius:inherit;opacity:0}
+#logo,#ttl{position:absolute;left:0;top:0;transform-origin:0 0}
+#logo{width:64px;height:64px}#logo svg{display:block}
+#ttl{font-size:24px;line-height:28px;font-weight:600;white-space:nowrap;color:var(--onSurface)}
+#sp{height:calc(168px + env(safe-area-inset-top))}
+#sat{position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)}
+.f1{fill:var(--primaryContainer)}.f2{fill:var(--primary)}.f3{fill:var(--secondary)}.f4{fill:var(--onPrimaryContainer)}
+main{max-width:720px;margin:0 auto;padding:8px 16px calc(120px + env(safe-area-inset-bottom));min-height:calc(100vh + 220px)}
+.v{display:none}.v.on{display:block;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+/* components */
+.card{background:var(--surfaceContainer);border-radius:28px;padding:20px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:18px;font-weight:600;display:flex;gap:8px;align-items:center;color:var(--primary)}
+.sub{color:var(--onSurfaceVariant);font-size:13px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 16px;background:var(--primaryContainer);color:var(--onPrimaryContainer);border:2px dashed var(--primary);border-radius:24px;cursor:pointer;margin-bottom:14px;transition:transform .15s}
+.drop.over{transform:scale(1.02)}.drop svg.i{width:56px;height:56px}.drop input{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;background:var(--primary);color:var(--onPrimary);font-weight:600;transition:transform .12s}
+.btn.t{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.btn.w{width:100%}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.38;pointer-events:none}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--onSurfaceVariant)}.ib:active{background:var(--secondaryContainer);transform:scale(.92)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1;min-width:0}
+.fld{margin-bottom:12px}.fld label{display:block;font-size:12px;color:var(--onSurfaceVariant);margin:0 0 4px 4px}
+input[type=text],input[type=date],textarea,select{width:100%;background:var(--surfaceContainerHigh);color:var(--onSurface);border:1px solid var(--outline);border-radius:16px;padding:12px 14px;font:inherit;-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);border-color:transparent}
+textarea{min-height:90px;resize:vertical;font-family:ui-monospace,monospace;font-size:13px}
+.chk{display:flex;align-items:center;gap:10px;margin:6px 0}.chk input{width:20px;height:20px;accent-color:var(--primary)}
+.msg{padding:12px 16px;border-radius:18px;margin-bottom:12px;background:var(--primaryContainer);color:var(--onPrimaryContainer)}
+.msg.e{background:var(--errorContainer);color:var(--onErrorContainer)}.msg:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.bk{background:var(--surfaceContainerHigh);border-radius:18px;padding:10px;text-align:left;display:block;width:100%;border:2px solid transparent}
+.bk.sel{background:var(--secondaryContainer);border-color:var(--primary)}
+.cv{aspect-ratio:2/3;border-radius:12px;background:var(--surfaceContainerHighest) center/cover;display:grid;place-items:center;color:var(--onSurfaceVariant);margin-bottom:8px}
+.bk b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{background:var(--surfaceContainerHigh);border-radius:18px;padding:10px 6px 10px 14px;margin-bottom:8px}
+.tile .row{flex-wrap:nowrap;gap:2px}.tile .n{color:var(--onSurfaceVariant);width:26px;font-size:13px}
+.tile input{background:none;border:0;padding:8px 4px;border-radius:8px}
+.tile textarea{margin-top:8px;min-height:140px}
+.thumb{width:96px;aspect-ratio:2/3;border-radius:14px;background:var(--surfaceContainerHighest) center/cover;display:grid;place-items:center;color:var(--onSurfaceVariant)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:0;--v:50%}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:14px;background:linear-gradient(90deg,var(--primary) var(--v),var(--secondaryContainer) 0)}
+input[type=range]::-moz-range-track{height:14px;border-radius:14px;background:var(--secondaryContainer)}
+input[type=range]::-moz-range-progress{height:14px;border-radius:14px;background:var(--primary)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:36px;border-radius:6px;background:var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-thumb{width:6px;height:36px;border:0;border-radius:6px;background:var(--primary)}
+.chip{padding:2px 10px;border-radius:8px;background:var(--secondaryContainer);color:var(--onSecondaryContainer);font-size:12px;font-weight:500}.chip.warn{background:var(--errorContainer);color:var(--onErrorContainer)}.chip.ok{background:var(--primaryContainer);color:var(--onPrimaryContainer)}
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:var(--surfaceContainer);border-radius:28px 28px 0 0;padding:12px 8px calc(16px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--onSurfaceVariant)}
+nav .pl{width:64px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+nav button.on{color:var(--onSurface)}nav button.on .pl{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+/* progress popover */
+.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--surface) 72%,transparent);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.pop.show{opacity:1;visibility:visible}
+.pop .card{width:100%;max-width:400px;margin:0;background:var(--surfaceContainerHigh);text-align:center;transform:scale(.92);transition:transform .25s}.pop.show .card{transform:none}
+.pop h2{justify-content:center;color:var(--onSurface)}
+.pg-bar{margin-top:12px;height:40px;display:flex;align-items:center;justify-content:center}
+.ldr-glowing-progress-bar{--s:var(--ldr-size,48px);--c:var(--primary);--w:calc(var(--s) * 6);position:relative;width:var(--w);height:calc(var(--s) / 12);border-radius:var(--s);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ldr-glowing-progress-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 15%,transparent),var(--c));box-shadow:0 0 calc(var(--s) / 6) color-mix(in srgb,var(--c) 45%,transparent);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .45s ease}
+.ldr-glowing-progress-bar span{position:absolute;top:50%;left:calc(var(--s) / -8);width:calc(var(--s) / 4);height:calc(var(--s) / 4);margin-top:calc(var(--s) / -8);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 25%,var(--onSurface)) 0 30%,var(--c) 70%);box-shadow:0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c),0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb,var(--c) 40%,transparent);transform:translateX(calc(var(--w) * var(--p,0)));transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.ldr-glowing-progress-bar.done::before{opacity:0}
+.ldr-glowing-progress-bar.done span{animation:ldr-glowing-progress-bar-burst .45s ease-out forwards}
+@keyframes ldr-glowing-progress-bar-burst{0%{transform:translateX(var(--w)) scale(1);opacity:1}40%{transform:translateX(var(--w)) scale(1.7);opacity:1}100%{transform:translateX(var(--w)) scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ldr-glowing-progress-bar.done span{animation:none;opacity:0}}
+</style>
+<script src="./jszip.min.js"></script>
+<script src="./epubit.js"></script>
 </head>
-
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="i-edit" viewBox="0 0 24 24">
-        <path
-                                                                                                                                d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-      </symbol>
-      <symbol id="i-image" viewBox="0 0 24 24">
-        <path
-                                                                                                                                d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-      </symbol>
-      <symbol id="i-toc" viewBox="0 0 24 24">
-        <path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z" />
-      </symbol>
-      <symbol id="i-fr" viewBox="0 0 24 24">
-        <path
-                                                                                                                                d="M11 6c1.38 0 2.63.56 3.54 1.46L12 10h6V4l-2.05 2.05C14.68 4.78 12.93 4 11 4c-3.53 0-6.43 2.61-6.92 6H6.1c.46-2.28 2.48-4 4.9-4zm5.64 9.14c.66-.9 1.12-1.97 1.28-3.14H15.9c-.46 2.28-2.48 4-4.9 4-1.38 0-2.63-.56-3.54-1.46L10 12H4v6l2.05-2.05C7.32 17.22 9.07 18 11 18c1.55 0 2.98-.51 4.14-1.36L20 21.49 21.49 20l-4.85-4.86z" />
-      </symbol>
-      <symbol id="i-dl" viewBox="0 0 24 24">
-        <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" />
-      </symbol>
-      <symbol id="i-up" viewBox="0 0 24 24">
-        <path
-                                                                                                                                d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
-      </symbol>
-      <symbol id="i-x" viewBox="0 0 24 24">
-        <path
-                                                                                                                                d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-      </symbol>
-      <symbol id="i-chev" viewBox="0 0 24 24">
-        <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
-      </symbol>
-      <symbol id="i-add" viewBox="0 0 24 24">
-        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-      </symbol>
-    </defs>
-  </svg>
-  
-  <header id="hdr">
-    <div id="hdrBg"></div>
-    <div id="stage">
-      <svg id="logo" viewBox="0 0 72 72" aria-hidden="true">
-        <circle cx="36" cy="36" r="34" fill="var(--primaryContainer)" />
-        <path d="M36 24c-5-3.5-12-4-18-2v28c6-2 13-1.5 18 2z" fill="var(--primary)" />
-        <path d="M36 24c5-3.5 12-4 18-2v28c-6-2-13-1.5-18 2z" fill="var(--secondary)" />
-        <path d="M36 26v26" stroke="var(--primaryContainer)" stroke-width="2.5" stroke-linecap="round" />
-        <path d="M52 8l2.2 5.3L59.5 15.5 54.2 17.7 52 23l-2.2-5.3-5.3-2.2 5.3-2.2z" fill="var(--onPrimaryContainer)" />
-      </svg>
-      <div id="title">EPUB Pro Editor</div>
-    </div>
-  </header>
-  <div id="spacer"></div>
-  
-  <main>
-    <label class="drop" for="fileInput">
-      <svg class="ic">
-        <use href="#i-up" />
-      </svg>
-      <b>Choose an EPUB</b><span>Tap to load a book to edit</span>
-      <input type="file" id="fileInput" accept=".epub">
-    </label>
-    
-    <div class="card logcard" id="logCard"><button class="log-head" id="logToggle" aria-expanded="false"><span
-                                                                                                                                class="lt">Log</span><span
-                                                                                                                                id="logLast">Waiting
-          for file...</span><svg class="ic chev">
-          <use href="#i-chev" />
-        </svg></button>
-      <div id="log"></div>
-    </div>
-    
-    <div id="editor-area" style="display:none">
-      <section class="view on" id="v-meta">
-        <div class="card">
-          <h2><svg class="ic">
-              <use href="#i-edit" />
-            </svg>Metadata</h2>
-          <p class="sub">Edit the book's core details.</p>
-          <div class="field"><label>Title</label><input type="text" id="metaTitle"></div>
-          <div class="field"><label>Author</label><input type="text" id="metaAuthor"></div>
-          <div class="row2">
-            <div class="field"><label>Language</label><input type="text" id="metaLanguage"></div>
-            <div class="field"><label>Publisher</label><input type="text" id="metaPublisher"></div>
-          </div>
-          <button id="resetMetaBtn" class="btn btn-secondary" type="button">Reset to original</button>
-        </div>
-      </section>
-      
-      <section class="view" id="v-cover">
-        <div class="card">
-          <h2><svg class="ic">
-              <use href="#i-image" />
-            </svg>Cover Image</h2>
-          <p class="sub">Replace the cover (JPG/PNG).</p>
-          <label class="drop sm" for="coverInput"><svg class="ic">
-              <use href="#i-image" />
-            </svg><b>Choose cover image</b>
-            <input type="file" id="coverInput" accept="image/jpeg, image/png"></label>
-          <div class="thumbs">
-            <figure>
-              <div class="thumb"><img id="coverCur" alt="Current cover" hidden><span id="coverCurEmpty">No cover</span>
-              </div>
-              <figcaption>Current</figcaption>
-            </figure>
-            <figure>
-              <div class="thumb"><img id="coverNew" alt="New cover" hidden><span id="coverNewEmpty">Not chosen</span>
-              </div>
-              <figcaption>New</figcaption>
-            </figure>
-          </div>
-          <small>Automatically updates the OPF manifest and the 'cover' metadata tag.</small>
-          <div class="field" style="margin-top:12px"><label class="chk"><input type="checkbox" id="coverFirstPage"
-                                                                                                                                      checked>Ensure
-              cover is the first item in spine order</label></div>
-          <div class="field"><label class="chk"><input type="checkbox" id="addFrontPageCheckbox" checked>Add Front Page
-              (use current cover)</label>
-            <small>If the book has no cover wrapper, this creates a simple front page XHTML and inserts it at the start
-              of the spine.</small>
-          </div>
-        </div>
-      </section>
-      
-      <section class="view" id="v-toc">
-        <div class="card">
-          <h2><svg class="ic">
-              <use href="#i-toc" />
-            </svg>Table of Contents</h2>
-          <p class="sub">Build an NCX from your headings.</p>
-          <div class="field"><label class="chk"><input type="checkbox" id="generateTOC">Generate/Replace Table of
-              Contents (NCX)</label></div>
-          <div class="field" id="tocSelectorField"><label class="row">TOC CSS Selector <span id="tocCount"
-                                                                                                                                      class="chip">Not
-                scanned</span></label><input type="text" id="tocSelector" value="h1, h2, .chapter-title">
-            <small>Comma-separated selectors (e.g. h1, h2) to identify chapters.</small>
-          </div>
-          <button id="previewTocBtn" class="btn btn-secondary">Preview TOC Structure</button>
-          <div id="tocPreviewOutput" style="display:none">
-            <ul id="previewList"></ul>
-          </div>
-        </div>
-      </section>
-      
-      <section class="view" id="v-fr">
-        <div class="card">
-          <h2><svg class="ic">
-              <use href="#i-fr" />
-            </svg>Bulk Find &amp; Replace</h2>
-          <p class="sub">Define text replacement rules applied across all chapters (HTML/XHTML files).</p>
-          <button id="openFrModalBtn" class="btn btn-secondary">Open Find &amp; Replace Tool</button>
-        </div>
-      </section>
-      
-      <button id="processBtn" class="fab" aria-label="Generate and download EPUB"><svg class="ic">
-          <use href="#i-dl" />
-        </svg><span>Generate &amp; Download</span></button>
-    </div>
-  </main>
-  
-  <nav id="nav">
-    <button class="nav-item on" data-v="v-meta"><span class="pill"><svg class="ic">
-          <use href="#i-edit" />
-        </svg></span>Metadata</button>
-    <button class="nav-item" data-v="v-cover"><span class="pill"><svg class="ic">
-          <use href="#i-image" />
-        </svg></span>Cover</button>
-    <button class="nav-item" data-v="v-toc"><span class="pill"><svg class="ic">
-          <use href="#i-toc" />
-        </svg></span>TOC</button>
-    <button class="nav-item" data-v="v-fr"><span class="pill"><svg class="ic">
-          <use href="#i-fr" />
-        </svg></span>Replace</button>
-  </nav>
-  
-  <div id="frModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-head">
-        <h2 style="margin:0">Find &amp; Replace Rules</h2>
-        <button id="closeFrModal" class="icon-btn" aria-label="Close"><svg class="ic">
-            <use href="#i-x" />
-          </svg></button>
-      </div>
-      <div id="rulesContainer"></div>
-      <button id="addRuleBtn" class="btn"><svg class="ic">
-          <use href="#i-add" />
-        </svg>Add Another Rule</button>
-      <div style="margin-top:20px">
-        <h2 style="font-size:1.05rem">Test Rules</h2>
-        <label class="sub" style="display:block;margin:0 0 6px">Sample Text:</label>
-        <textarea id="frSampleInput" rows="3" placeholder="Paste a snippet of text here to test..."></textarea>
-        <button id="testRulesBtn" class="btn btn-secondary">Preview Result</button>
-        <label class="sub" style="display:block;margin:12px 0 0">Result:</label>
-        <div id="frSampleOutput" class="preview-box">Result will appear here...</div>
-      </div>
-      <button id="saveRulesBtn" class="btn btn-primary" style="margin-top:20px">Save Rules &amp; Close</button>
-    </div>
-  </div>
-  
-  <div id="pgPop" role="dialog" aria-modal="true">
-    <div class="pg-card">
-      <svg class="ic">
-        <use href="#i-up" />
-      </svg>
-      <div id="pgTitle">Working…</div>
-      <div id="pgDetail"></div>
-      <div id="pgPct">0%</div>
-      <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"
-                                                                                                                              aria-valuenow="0">
-        <div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div>
-      </div>
-    </div>
-  </div>
-  <script src="./script.js" type="text/javascript" charset="utf-8"></script>
-  <script src="./epublib.js" type="text/javascript" charset="utf-8"></script>
-</body>
+<div id="sat"></div>
+<header id="hd"><i id="hbg"></i>
+<div id="logo"><svg viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="20" class="f1"/><path class="f2" d="M32 24c-5-3-11-3-16-1v23c5-2 11-2 16 1z"/><path class="f3" d="M32 24c5-3 11-3 16-1v23c-5-2-11-2-16 1z"/><path class="f4" d="M46 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></div>
+<div id="ttl">Epub Studio</div></header>
+<div id="sp"></div>
 
+<main>
+<section class="v on" id="v0">
+  <label class="drop" id="dz"><svg class="i"><use href="#cloud"/></svg><b>Add books</b>
+    <span class="sub" style="color:inherit;opacity:.8">EPUB · ZIP book folder · HTML · TXT / MD — drop or tap</span>
+    <input type="file" id="fi" multiple accept=".epub,.zip,.html,.htm,.txt,.md"></label>
+  <div class="msg" id="note"></div>
+  <div class="grid" id="lib"></div>
+</section>
+
+<section class="v" id="v1">
+  <div class="card"><h2><svg class="i"><use href="#edit"/></svg>Book details</h2><div id="meta"></div></div>
+  <div class="card"><h2><svg class="i"><use href="#img"/></svg>Cover</h2>
+    <div class="row"><div class="thumb" id="th"></div>
+      <div class="grow row" style="flex-direction:column;align-items:stretch">
+        <label class="btn t" style="cursor:pointer">Replace cover<input type="file" id="ci" accept="image/jpeg,image/png,image/webp" hidden></label>
+        <button class="btn t" id="rc">Remove cover</button></div></div></div>
+  <button class="btn t w" id="rm">Remove book from library</button>
+</section>
+
+<section class="v" id="v2">
+  <div class="card"><h2><svg class="i"><use href="#search"/></svg>Find &amp; replace</h2>
+    <div class="fld"><input type="text" id="ff" placeholder="Find…"></div>
+    <div class="fld"><input type="text" id="fr" placeholder="Replace with…"></div>
+    <label class="chk"><input type="checkbox" id="fx">Regular expression</label>
+    <button class="btn w" id="fgo">Replace in all chapters</button></div>
+  <div class="msg" id="note2"></div>
+  <div id="chs"></div>
+  <button class="btn t w" id="addc"><svg class="i"><use href="#add"/></svg>Add chapter</button>
+</section>
+
+<section class="v" id="v-toc">
+  <div class="card"><h2><svg class="i"><use href="#toc"/></svg>Table of Contents</h2>
+    <p class="sub" style="margin:0 0 12px">Build an NCX from your headings.</p>
+    <label class="chk"><input type="checkbox" id="gt">Generate/Replace Table of Contents (NCX)</label>
+    <div class="fld" style="margin-top:12px"><label style="display:flex;justify-content:space-between;align-items:center">TOC CSS Selector <span class="chip" id="tc">Not scanned</span></label>
+      <input type="text" id="tsel" value="h1, h2, .chapter-title">
+      <small class="sub">Comma-separated selectors (e.g. h1, h2) to identify chapters.</small></div>
+    <button class="btn t w" id="tp">Preview TOC Structure</button>
+    <ul id="tl" hidden style="list-style:none;padding:0;margin:12px 0 0"></ul></div>
+</section>
+
+<section class="v" id="v3">
+  <div class="card"><h2><svg class="i"><use href="#dl"/></svg>Export EPUB</h2><div id="sum" class="sub"></div></div>
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="oc" checked>Cover as first page</label>
+    <label class="chk"><input type="checkbox" id="ot" checked>Table of contents page</label>
+    <div class="fld" style="margin-top:12px"><label>Stylesheet</label>
+      <select id="op"><option value="orig">Keep original styles</option><option value="serif">Classic serif (e-ink friendly)</option><option value="sans">Modern sans</option><option value="none">No stylesheet</option></select></div>
+    <div class="fld"><label>Text size · <span id="sz1">1.0</span>em</label><input type="range" id="sz" min="80" max="140" value="100"></div>
+    <div class="fld"><label>Line height · <span id="lh1">1.6</span></label><input type="range" id="lh" min="120" max="220" value="160"></div>
+    <div class="fld"><label>Extra CSS (optional)</label><textarea id="xc" placeholder="p { margin: 0 0 1em; }"></textarea></div>
+  </div>
+  <button class="btn w" id="go"><svg class="i"><use href="#dl"/></svg>Build &amp; download EPUB</button>
+  <p class="sub" style="text-align:center">Chapter HTML is sanitized to valid EPUB&nbsp;3 XHTML.</p>
+</section>
+</main>
+
+<nav id="nav">
+  <button class="on" data-v="0"><span class="pl"><svg class="i"><use href="#ico-lib"/></svg></span>Library</button>
+  <button data-v="1"><span class="pl"><svg class="i"><use href="#edit"/></svg></span>Details</button>
+  <button data-v="2"><span class="pl"><svg class="i"><use href="#list"/></svg></span>Chapters</button>
+  <button data-v="3"><span class="pl"><svg class="i"><use href="#toc"/></svg></span>TOC</button>
+  <button data-v="4"><span class="pl"><svg class="i"><use href="#dl"/></svg></span>Export</button>
+</nav>
+
+<div class="pop" id="pop"><div class="card" role="dialog" aria-live="polite">
+  <h2 id="pgT">Working…</h2><div class="sub" id="pgD"></div>
+  <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div></div>
+  <b id="pgP" style="color:var(--primary)">0%</b></div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></symbol>
+<symbol id="ico-lib" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="del" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></symbol>
+<symbol id="dn" viewBox="0 0 24 24"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+<symbol id="img" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
+<symbol id="toc" viewBox="0 0 24 24"><path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z"/></symbol>
+</defs></svg>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',avif:'image/avif',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'};
+const mimeOf=n=>MIME[n.split('.').pop().toLowerCase()]||'application/octet-stream',base=p=>p.split('/').pop().split('?')[0];
+const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+const tick=()=>new Promise(r=>setTimeout(r,25));
+let lib=[],cur=-1;const B=()=>lib[cur];
+
+/* ── collapsing header ── */
+const hd=$('#hd'),logo=$('#logo'),ttl=$('#ttl'),hbg=$('#hbg'),sat=$('#sat');let tk=0;
+function hdr(){tk=0;const p=Math.min(1,Math.max(0,scrollY/90)),s=sat.offsetHeight,W=innerWidth,tw=ttl.offsetWidth,m=(a,b)=>a+(b-a)*p;
+  hd.style.height=(168-104*p+s)+'px';hbg.style.opacity=p;
+  const x0=(W-(32+10+tw*.75))/2;
+  logo.style.transform=`translate(${m((W-64)/2,x0)}px,${m(34,16)+s}px) scale(${1-.5*p})`;
+  ttl.style.transform=`translate(${m((W-tw)/2,x0+42)}px,${m(108,21.5)+s}px) scale(${1-.25*p})`;}
+addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(hdr)},{passive:true});addEventListener('resize',hdr);hdr();
+
+/* ── progress popover (reusable) ── */
+const bar=$('#pgBar'),glow=$('#pgGlow'),pop=$('#pop');
+function fitBar(){const s=Math.max(24,Math.min(48,Math.floor((bar.clientWidth-8)/6)));glow.style.setProperty('--ldr-size',s+'px')}
+function setProgress(done,total){const f=total>0?Math.min(1,Math.max(0,done/total)):0;glow.style.setProperty('--p',f.toFixed(4));bar.setAttribute('aria-valuenow',String(Math.round(f*100)));$('#pgP').textContent=Math.round(f*100)+'%'}
+function resetProgress(){glow.classList.remove('done');fitBar();glow.style.transition='none';setProgress(0,1);void glow.offsetWidth;glow.style.transition=''}
+function finishProgress(){glow.classList.add('done')}
+const pgOpen=(t,d)=>{$('#pgT').textContent=t;$('#pgD').textContent=d||'';pop.classList.add('show');resetProgress()};
+const pgSet=(a,b,d)=>{setProgress(a,b);if(d)$('#pgD').textContent=d};
+const pgDone=d=>{setProgress(1,1);if(d)$('#pgD').textContent=d;finishProgress();setTimeout(()=>pop.classList.remove('show'),650)};
+
+/* ── helpers ── */
+function note(t,err,id='note'){const n=$('#'+id);n.textContent=t;n.className='msg'+(err?' e':'')}
+function addBook(b){b.meta=Object.assign({title:'Untitled',author:'Unknown',language:'en',publisher:'',description:'',date:new Date().toISOString().slice(0,10),rights:''},b.meta);
+  b.chapters=b.chapters||[];b.images=b.images||[];b.fonts=b.fonts||[];b.css=b.css||[];b.cover&&setCoverUrl(b);lib.push(b);cur=lib.length-1}
+function setCoverUrl(b){b.url=b.cover?URL.createObjectURL(new Blob([b.cover.data],{type:b.cover.mime})):''}
+function pageOf(txt,imgs){const d=new DOMParser().parseFromString(txt,'text/html');
+  d.querySelectorAll('img').forEach(i=>{const n=base(i.getAttribute('src')||'');if(imgs.has(n))i.setAttribute('src','../images/'+n)});
+  const h=d.querySelector('h1,h2,h3');return{d,title:(h?h.textContent:d.title||'').trim(),html:d.body.innerHTML}}
+const nameTitle=n=>n.replace(/\.\w+$/,'').replace(/^\d+[_\-\s]*/,'').replace(/[_-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+/* ── importers ── */
+async function impEpub(f){
+  const z=await JSZip.loadAsync(await f.arrayBuffer()),rd=(p,t='string')=>z.file(p).async(t),xml=s=>new DOMParser().parseFromString(s,'application/xml');
+  const op=xml(await rd('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path'),o=xml(await rd(op)),dir=op.replace(/[^/]*$/,'');
+  const dc=n=>((o.getElementsByTagNameNS('*',n)[0]||{}).textContent||'').trim(),full=h=>(dir+h).replace(/[^/]+\/\.\.\//g,'');
+  const items={};[...o.getElementsByTagNameNS('*','item')].forEach(i=>items[i.getAttribute('id')]={href:decodeURIComponent(i.getAttribute('href')),type:i.getAttribute('media-type')||'',props:i.getAttribute('properties')||''});
+  const cm=[...o.getElementsByTagNameNS('*','meta')].find(m=>m.getAttribute('name')==='cover'),cid=cm&&cm.getAttribute('content');
+  const b={meta:{title:dc('title')||nameTitle(f.name),author:dc('creator')||'Unknown',language:dc('language')||'en',publisher:dc('publisher'),description:dc('description').replace(/<[^>]+>/g,''),date:(dc('date')||'').slice(0,10)||undefined,rights:dc('rights')},images:[],fonts:[],css:[],chapters:[]};
+  const names=new Set(),fonts=new Set();let ci;
+  for(const [id,it] of Object.entries(items)){const n=base(it.href);
+    if(/cover-image/.test(it.props)||id===cid){if(it.type.startsWith('image/')){b.cover={data:await rd(full(it.href),'arraybuffer'),mime:it.type,name:n};ci=id;continue}}
+    if(it.type.startsWith('image/')&&it.type!=='image/svg+xml'||it.type==='image/svg+xml'){b.images.push({name:n,data:await rd(full(it.href),'arraybuffer'),mime:it.type});names.add(n)}
+    else if(/font|opentype/.test(it.type)||/\.(woff2?|ttf|otf)$/i.test(n)){b.fonts.push({name:n,data:await rd(full(it.href),'arraybuffer')});fonts.add(n)}}
+  for(const it of Object.values(items))if(it.type==='text/css'){let t=await rd(full(it.href));
+    t=t.replace(/url\(\s*['"]?([^)'"]+)['"]?\s*\)/g,(m,u)=>{const n=base(u);return names.has(n)?`url(../images/${n})`:fonts.has(n)?`url(../fonts/${n})`:m});b.css.push({name:base(it.href),text:t})}
+  for(const r of o.getElementsByTagNameNS('*','itemref')){const it=items[r.getAttribute('idref')];
+    if(!it||!/xhtml|html/.test(it.type)||/\bnav\b/.test(it.props))continue;
+    const p=pageOf(await rd(full(it.href)),names);
+    if(!b.chapters.length&&!p.d.body.textContent.trim()&&p.d.body.querySelector('img,svg'))continue;
+    b.chapters.push({title:p.title||nameTitle(base(it.href)),html:p.html})}
+  addBook(b);return b.chapters.length}
+async function impZip(f){
+  const z=await JSZip.loadAsync(await f.arrayBuffer()),b={meta:{title:f.name.replace(/\.zip$/i,'').replace(/[_-]/g,' ')},images:[],css:[],chapters:[]},pages=[];
+  const files=Object.values(z.files).filter(e=>!e.dir&&!/__MACOSX|(^|\/)\./.test(e.name));const names=new Set();
+  for(const e of files){const n=base(e.name),par=e.name.split('/').slice(-2,-1)[0]||'';
+    if(!/^chapters$/i.test(par)&&/cover/i.test(n)&&/\.(jpe?g|png|webp|gif)$/i.test(n))b.cover={data:await e.async('arraybuffer'),mime:mimeOf(n),name:n};
+    else if(/\.html?$/i.test(n))pages.push({n,e});
+    else if(/\.css$/i.test(n))b.css.push({name:n,text:await e.async('string')});
+    else if(/\.(jpe?g|png|gif|webp|svg|avif)$/i.test(n)){b.images.push({name:n,data:await e.async('arraybuffer'),mime:mimeOf(n)});names.add(n)}}
+  pages.sort((a,c)=>nat(a.n,c.n));
+  for(const p of pages)b.chapters.push({title:nameTitle(p.n),html:pageOf(await p.e.async('string'),names).html});
+  addBook(b);return b.chapters.length}
+async function impText(fs){
+  const b={meta:{title:nameTitle(fs[0].name)},chapters:[]};if(fs.length>1)b.meta.title='New book';
+  fs.sort((a,c)=>nat(a.name,c.name));
+  for(const f of fs){const t=await f.text();
+    if(/\.html?$/i.test(f.name)){const p=pageOf(t,new Set());b.chapters.push({title:p.title||nameTitle(f.name),html:p.html})}
+    else for(const ch of t.split(/(?=^\s*(?:chapter|part)\s+\S)/im)){if(!ch.trim())continue;const ls=ch.trim().split('\n'),head=/^\s*(chapter|part)\s/i.test(ls[0])?ls.shift().trim():'';
+      const body=ls.join('\n').split(/\n\s*\n/).filter(s=>s.trim()).map(s=>'<p>'+esc(s.trim()).replace(/\n/g,'<br/>')+'</p>').join('');
+      b.chapters.push({title:head||nameTitle(f.name),html:(head?`<h1>${esc(head)}</h1>`:'')+body})}}
+  addBook(b);return b.chapters.length}
+async function importFiles(list){
+  const fs=[...list];if(!fs.length)return;pgOpen('Importing','Reading files…');let ok=0,txt=[];
+  try{for(let i=0;i<fs.length;i++){const f=fs[i];pgSet(i,fs.length,f.name);await tick();
+    try{if(/\.epub$/i.test(f.name)){await impEpub(f);ok++}else if(/\.zip$/i.test(f.name)){await impZip(f);ok++}else txt.push(f)}
+    catch(e){console.error(e);note(`Could not read ${f.name}: ${e.message}`,1)}}
+    if(txt.length){await impText(txt);ok++}
+    pgDone('Done');if(ok)note(`Added ${ok} book${ok>1?'s':''} to your library.`);}
+  catch(e){pop.classList.remove('show');note(e.message,1)}
+  render();}
+
+/* ── rendering ── */
+function render(){
+  $('#lib').innerHTML=lib.length?lib.map((b,i)=>`<button class="bk${i==cur?' sel':''}" data-i="${i}"><div class="cv" style="${b.url?`background-image:url(${b.url})`:''}">${b.url?'':'<svg class="i" style="width:40px;height:40px"><use href="#ico-lib"/></svg>'}</div><b>${esc(b.meta.title)}</b><span class="sub">${esc(b.meta.author)} · ${b.chapters.length} ch.</span></button>`).join(''):'<p class="sub" style="text-align:center">Your library is empty.</p>';
+  const b=B(),none='<p class="sub">Select a book in the Library first.</p>';
+  if(!b){$('#meta').innerHTML=none;$('#chs').innerHTML=none;$('#sum').innerHTML=none;$('#th').innerHTML='';$('#th').style.backgroundImage='';}
+  else{
+    $('#meta').innerHTML=[['title','Title *'],['author','Author *'],['language','Language (e.g. en)'],['publisher','Publisher'],['date','Date','date'],['rights','Rights'],['description','Description','area']].map(([k,l,t])=>`<div class="fld"><label>${l}</label>${t=='area'?`<textarea data-m="${k}">${esc(b.meta[k])}</textarea>`:`<input type="${t=='date'?'date':'text'}" data-m="${k}" value="${esc(b.meta[k])}">`}</div>`).join('');
+    const th=$('#th');th.style.backgroundImage=b.url?`url(${b.url})`:'';th.innerHTML=b.url?'':'<svg class="i" style="width:36px;height:36px"><use href="#img"/></svg>';
+    $('#chs').innerHTML=b.chapters.map((c,i)=>`<div class="tile" data-c="${i}"><div class="row"><span class="n">${i+1}</span><input type="text" class="grow" data-t value="${esc(c.title)}"><button class="ib" data-a="code" aria-label="Edit HTML"><svg class="i"><use href="#code"/></svg></button><button class="ib" data-a="up" aria-label="Move up"><svg class="i"><use href="#up"/></svg></button><button class="ib" data-a="dn" aria-label="Move down"><svg class="i"><use href="#dn"/></svg></button><button class="ib" data-a="del" aria-label="Delete"><svg class="i"><use href="#del"/></svg></button></div>${c.open?`<textarea data-h>${esc(c.html)}</textarea>`:''}</div>`).join('')||'<p class="sub">No chapters yet.</p>';
+    $('#sum').innerHTML=`<b style="color:var(--onSurface)">${esc(b.meta.title)}</b> by ${esc(b.meta.author)}<br>${b.chapters.length} chapters · ${b.images.length} images · ${b.fonts.length} fonts · ${b.css.length} stylesheets`;}
+  $('#go').disabled=!b||!b.chapters.length;}
+function view(n){document.querySelectorAll('.v').forEach((e,i)=>e.classList.toggle('on',i==n));document.querySelectorAll('nav button').forEach((e,i)=>e.classList.toggle('on',i==n));scrollTo({top:0});hdr()}
+
+/* ── events ── */
+$('#nav').onclick=e=>{const x=e.target.closest('button');if(x)view(+x.dataset.v)};
+$('#fi').onchange=e=>{importFiles(e.target.files);e.target.value=''};
+const dz=$('#dz');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>importFiles(e.dataTransfer.files));
+$('#lib').onclick=e=>{const x=e.target.closest('.bk');if(x){cur=+x.dataset.i;resetToc();render()}};
+$('#meta').oninput=e=>{const k=e.target.dataset.m;if(k&&B()){B().meta[k]=e.target.value;render.lazy&&0}};
+$('#meta').onchange=render;
+$('#ci').onchange=async e=>{const f=e.target.files[0];if(f&&B()){B().cover={data:await f.arrayBuffer(),mime:f.type||mimeOf(f.name),name:'folio-cover.'+(f.type.includes('png')?'png':'jpg')};setCoverUrl(B());render()}e.target.value=''};
+$('#rc').onclick=()=>{if(B()){B().cover=null;setCoverUrl(B());render()}};
+$('#rm').onclick=()=>{if(B()){lib.splice(cur,1);cur=lib.length-1;render();view(0)}};
+$('#chs').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const b=B(),i=+a.closest('.tile').dataset.c,ch=b.chapters,k=a.dataset.a;
+  if(k=='del')ch.splice(i,1);else if(k=='code')ch[i].open=!ch[i].open;
+  else{const j=k=='up'?i-1:i+1;if(j<0||j>=ch.length)return;[ch[i],ch[j]]=[ch[j],ch[i]]}render()};
+$('#chs').oninput=e=>{const i=+e.target.closest('.tile').dataset.c,c=B().chapters[i];if(e.target.matches('[data-t]'))c.title=e.target.value;if(e.target.matches('[data-h]'))c.html=e.target.value};
+$('#addc').onclick=()=>{if(!B())return;B().chapters.push({title:'New chapter',html:'<p></p>',open:true});render()};
+$('#fgo').onclick=()=>{const b=B(),f=$('#ff').value;if(!b||!f)return note2('Enter text to find.',1);let n=0;
+  try{const re=new RegExp($('#fx').checked?f:f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
+    b.chapters.forEach(c=>{c.html=c.html.replace(re,()=>{n++;return $('#fr').value})});
+    if($('#fx').checked)n=n;}catch(e){return note2('Invalid pattern: '+e.message,1)}
+  render();note2(`Replaced ${n} occurrence${n!=1?'s':''}.`)};
+[['sz','sz1',100],['lh','lh1',100]].forEach(([a,l])=>{const r=$('#'+a),u=()=>{r.style.setProperty('--v',(r.value-r.min)/(r.max-r.min)*100+'%');$('#'+l).textContent=(r.value/100).toFixed(a=='sz'?2:2).replace(/0$/,'')};r.oninput=u;u()});
+
+/* ── table of contents from CSS selector (Editor Pro behaviour) ── */
+function scanToc(b,sel,mutate){const pts=[];let n=1;
+  b.chapters.forEach((c,ci)=>{const d=document.createElement('div');d.innerHTML=c.html;let mod=false;
+    d.querySelectorAll(sel).forEach(h=>{const t=h.textContent.trim();if(!t)return;let a=h.getAttribute('id');if(!a){do{a='toc_g_'+n++}while(d.querySelector('[id="'+a+'"]'));h.setAttribute('id',a);mod=true}else n++;pts.push({label:t,ci,a})});
+    if(mutate&&mod)c.html=d.innerHTML});
+  return pts}
+function chip(t,cls){const c=$('#tc');c.textContent=t;c.className='chip'+(cls?' '+cls:'')}
+function resetToc(){chip('Not scanned');$('#tl').hidden=true;$('#tl').innerHTML=''}
+$('#tsel').oninput=resetToc;
+$('#tp').onclick=async()=>{const b=B(),l=$('#tl');l.hidden=false;
+  if(!b){l.innerHTML='<li class="msg e">Select a book in the Library first.</li>';return}
+  pgOpen('Scanning chapters','Reading spine…');await tick();
+  try{const pts=scanToc(b,$('#tsel').value,false);pgDone(pts.length+' headings found');
+    chip(pts.length?`${pts.length} heading${pts.length==1?'':'s'} found`:'0 found — check selector',pts.length?'ok':'warn');
+    l.innerHTML=pts.length?pts.map(p=>`<li class="tile">${esc(p.label)}</li>`).join(''):'<li class="msg e">No headings found with current selector.</li>'}
+  catch(e){pop.classList.remove('show');chip('Invalid selector','warn');l.innerHTML='<li class="msg e">Invalid CSS selector.</li>'}};
+
+/* ── export via epubit ── */
+const PRE={serif:'font-family:Georgia,"Times New Roman",serif;max-width:34em;margin:0 auto;padding:1.2em}p{margin:0 0 .8em;text-indent:1.2em}h1,h2,h3{text-align:center;line-height:1.25}',sans:'font-family:system-ui,Roboto,sans-serif;max-width:36em;margin:0 auto;padding:1.2em}p{margin:0 0 1em}h1,h2,h3{line-height:1.25}'};
+$('#go').onclick=async()=>{const b=B();if(!b)return;
+  if(!b.meta.title.trim()||!b.meta.author.trim()){view(1);return note('Title and author are required.',1)}
+  const btn=$('#go');btn.disabled=true;pgOpen('Building EPUB',b.meta.title);
+  try{const m=b.meta,bk=new EBook({title:m.title,author:m.author,language:m.language||'en',publisher:m.publisher||undefined,description:m.description||undefined,date:m.date||undefined,rights:m.rights||undefined});
+    const pre=$('#op').value,css=[],total=b.css.length+b.images.length+b.fonts.length+b.chapters.length+3;let n=0;const step=d=>pgSet(++n,total,d);
+    if(pre=='orig')b.css.forEach(c=>{bk.addCSS(c.name,c.text);css.push(c.name)});
+    let gen=PRE[pre]?`body{font-size:${$('#sz').value/100}em;line-height:${$('#lh').value/100};${PRE[pre]}img{max-width:100%;height:auto}\n`:'';
+    gen+=$('#xc').value;if(gen.trim()){bk.addCSS('folio.css',gen);css.push('folio.css')}step('Stylesheets');await tick();
+    let pts=[];if($('#gt').checked){pgSet(n,total,'Scanning headings');try{pts=scanToc(b,$('#tsel').value,true)}catch(e){throw new Error('Invalid TOC selector')}}
+    for(const i of b.images){bk.addImage(i.name,i.data,i.mime);step('Image: '+i.name)}
+    for(const f of b.fonts){bk.addFont(f.name,f.data);step('Font: '+f.name)}await tick();
+    if(b.cover)bk.setCover(b.cover.data,b.cover.mime,b.cover.name,{asPage:$('#oc').checked,altText:m.title+' cover'});step('Cover');
+    if($('#ot').checked)bk.addTOCPage({title:'Contents',css});
+    for(let i=0;i<b.chapters.length;i++){const c=b.chapters[i];bk.addChapter(c.title||'Chapter '+(i+1),c.html,{css,order:i,id:'c'+(i+1)});step('Chapter '+(i+1)+': '+c.title);if(i%10==9)await tick()}
+    pgSet(total-1,total,'Packaging…');await tick();
+    let blob=await bk.generate();
+    if(pts.length){pgSet(total-1,total,'Replacing table of contents…');const z=await JSZip.loadAsync(blob),src=p=>`text/c${p.ci+1}.xhtml#${esc(p.a)}`;
+      const ncx=await z.file('OEBPS/toc.ncx').async('string'),nav=await z.file('OEBPS/nav.xhtml').async('string');
+      z.file('OEBPS/toc.ncx',ncx.replace(/<navMap>[\s\S]*<\/navMap>/,'<navMap>'+pts.map((p,i)=>`<navPoint id="navPoint-${i+1}" playOrder="${i+1}"><navLabel><text>${esc(p.label)}</text></navLabel><content src="${src(p)}"/></navPoint>`).join('')+'</navMap>'));
+      z.file('OEBPS/nav.xhtml',nav.replace(/<ol>[\s\S]*<\/ol>/,'<ol>'+pts.map(p=>`<li><a href="${src(p)}">${esc(p.label)}</a></li>`).join('')+'</ol>'));
+      z.file('mimetype','application/epub+zip',{compression:'STORE'});
+      blob=await z.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE'})}
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(m.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'book')+'.epub';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
+    pgDone('Downloaded');note(`“${m.title}” exported.`+($('#gt').checked&&!pts.length?' No headings matched the TOC selector, so the chapter list was used.':''));
+  }catch(e){console.error(e);pop.classList.remove('show');note('Export failed: '+e.message,1)}
+  btn.disabled=false;render()};
+render();document.fonts&&document.fonts.ready.then(hdr);
+</script>
+</body>
 </html>
